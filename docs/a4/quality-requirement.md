@@ -26,17 +26,37 @@ WCAG has no criterion for viewing distance, so we use the font size seen from th
 
 ## 3. Acceptance criteria
 
-_TODO (Yuting)_
+All criteria start from the demo state in `docs/a4/tools/README.md`. Then we send more allergy orders, so that there is one allergy item in each status (Sent, Acknowledged, Confirmed, Cannot confirm, Signed off). The kitchen tab runs in Chrome at 100 % zoom, in a 1920 × 1080 window, on the assumed 24-inch screen (about 3.6 px per mm). We don't need a network, because both screens run as two tabs of one browser (A-10).
 
-Write up to five criteria. Copy this block for each criterion.
+### AC-1: The allergen and the status are big enough from the station
 
-### AC-n
+While an allergy item is on the kitchen display, the system shall show its allergen name and its kitchen status with a font size of at least 16 arcmin seen from 2 m.
 
-- **What is measured:** asset or feature, actor, allowed behavior, conditions
-- **How the criterion is measured:** repeatable procedure, and whether the check is automated or manual
-- **Target:**
-- **Minimum acceptable:**
-- **Boundary:** what must not change, including another quality that must not get worse
+- **What is measured:** the font size of the allergen line and the status word of every allergy item, as a cook sees it from the station, 2 m away.
+- **How the criterion is measured:** Automated. Paste `measure.js` into the console and run `auditKitchenText()`. Then take the smallest allergen size and the smallest status size, and turn each one into arcmin with `visualAngle({ cssPx, pxPerMm: 3.6, distanceM: 2 })`.
+- **Target:** at least 20 arcmin (about 42 px).
+- **Minimum acceptable:** at least 16 arcmin (about 34 px).
+- **Boundary:** Each allergy item still shows the allergen, severity, traces and seat as text, with the same words (REQ-06). The allergy ticket still stays on top (REQ-08). Also, the contrast must not get worse, so every kitchen text stays at least 4.5:1 (WCAG 1.4.3). And an allergy ticket with the three dishes of the standard order in `regression-checklist.md` still fits on the screen without scrolling.
+
+### AC-2: Every status looks different, not only by colour
+
+While allergy items are on the kitchen display, the system shall show each kitchen status with its own word and at least one sign that is not colour, so that no two statuses have the same style.
+
+- **What is measured:** the style of the five status words on the kitchen display.
+- **How the criterion is measured:** Automated and manual. First, run `auditStatusStyles()` and count the pairs of statuses with the same style. Second, take a screenshot, turn it to grayscale, and check that we can still tell each status apart (WCAG 1.4.1).
+- **Target:** 0 of the 10 pairs have the same style, and we can tell all five statuses apart in grayscale.
+- **Minimum acceptable:** the same as the target. Because if even one pair looks alike (for example, Confirmed and Signed off), the cook can misread the status.
+- **Boundary:** The status words stay the same (REQ-09, REQ-10, REQ-11, REQ-14). Red is used only for "ALLERGY – NOT ACKNOWLEDGED", so the alert noise must not get worse (C-3, G-86). Also, the sound still plays once for each new allergy ticket (REQ-21).
+
+### AC-3: A cook can read the ticket aloud from the station
+
+When a cook stands at the station, 2 m from the kitchen display, the cook shall read the allergen and the status of each allergy item correctly, without walking to the screen.
+
+- **What is measured:** how many allergens and statuses a teammate reads wrong from 2 m.
+- **How the criterion is measured:** Manual, with the "Manual check from the station" steps in `docs/a4/tools/README.md`. A teammate who has not seen the screen reads aloud the allergen and the status of 5 allergy items. We do it twice: first at normal brightness, then at 50 % brightness with a warm Night Shift setting, to copy the heat lamps (assumption 5 in `analysis.md`). We count the misreads, and time each read with a stopwatch.
+- **Target:** 0 misreads in all 10 reads.
+- **Minimum acceptable:** 0 allergen misreads, and at most 1 status misread in the 10 reads. A status misread is less critical than an allergen misread, because REQ-10 and REQ-15 still stop an unsafe dish from reaching "OK to serve".
+- **Boundary:** The teammate does not walk closer or touch the screen. Also, the server tablet does not change, and the status still reaches it within 5 seconds (REQ-12).
 
 ## 4. Supporting analysis
 
@@ -75,10 +95,18 @@ O-8 AllergyDetailsUnreadableFromStation blocks G-30 and G-90. We split it into t
 
 ## 5. Assumptions
 
-_TODO (Ethan, after the selection and section 3)_
-
 | Assumption | Reason | Evidence that would overturn the assumption |
 | --- | --- | --- |
+| The station is 2 m from the kitchen display (AC-1, AC-3). | The spec names no distance. Our assumption in `analysis.md` is 1.5–2 m, so we use 2 m, the harder case. | Antoine tells us the station is farther than 2 m, or we measure a different distance in a real kitchen. |
+| The kitchen display is a 24-inch 1920 × 1080 screen, about 3.6 px per mm (AC-1). | The prototype names no hardware, and this is a common screen size. | The real screen is a different size, so the same px gives a different size from 2 m. Then we measure `pxPerMm` on the real screen. |
+| 16 arcmin is the smallest size a cook can read, and 20 arcmin is comfortable (AC-1). | ANSI/HFES 100 gives 16 arcmin as the minimum and 20–22 as preferred. WCAG has no criterion for distance, so we use it as a proxy. | Teammates still misread the allergen at 16 arcmin in AC-3, or they read it fine at a smaller size. |
+| There are five statuses, including Signed off (AC-2). | In V2, a signed-off item still reads "Confirmed", so the cook can't tell it apart. Our assumption in `analysis.md` counts the sign-off as a status word. | Antoine says the cook does not need to see the sign-off on the kitchen display. |
+| `auditStatusStyles()` can read all five statuses (AC-2). | The tool was written for the four V2 statuses. A new Signed off status may need a small change to the tool. | The tool can't find the new status. Then we check that pair by hand. |
+| 4.5:1 is enough contrast in the kitchen (AC-1). | It is the WCAG 1.4.3 minimum, and V2 already passes it, so it is a boundary. | Under the heat lamps, teammates misread text that still passes 4.5:1 in AC-3. |
+| An allergy ticket has three dishes (AC-1). | The standard order in our regression checklist has three dishes. | Real allergy tickets often have more items, so a ticket does not fit on the screen. |
+| 5 items and 10 reads are enough to find misreads (AC-3). | We read every status at least once, in two light settings, and it is short enough for a teammate to repeat. | Results change a lot between teammates, so we need more reads. |
+| 50 % brightness with warm Night Shift is close to heat lamps (AC-3). | We can't test under real heat lamps. Our assumption in `analysis.md` says to copy them this way. | A test under real heat lamps gives different misreads. |
+| A teammate who has not seen the screen reads like a cook (AC-3). | We have no real cooks to test with. | A real cook reads faster or slower, or makes different misreads. |
 
 ## 6. Trade-off
 
@@ -87,7 +115,7 @@ _TODO (Ethan, after the selection and section 3)_
 **Why the stakeholders can accept it:**
 - **Antoine** asked for this change himself. The cooks lose some time on normal tickets, but allergy tickets still stay on top (REQ-08), so they are never pushed down. Also, scrolling is only Minor (extra time), while misreading an allergen is how "an allergen reaches a guest", in Antoine's own words.
 - **Kayla** is not affected, because the change only touches the kitchen display, not her tablet.
-- **Sofia** is helped, because the cook can read her allergen before starting her plate more clearly.
+- **Sofia** is helped, because the cook can read her allergen more clearly before starting her plate.
 
 **What we do not give up:** the "stand out, but no constant alarms" decision (C-3). If every status gets a strong colour, the red alarm would stand out less. So we keep red only for "ALLERGY – NOT ACKNOWLEDGED", and the other statuses get their own word and a sign that is not colour.
 
