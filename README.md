@@ -18,8 +18,8 @@ We built it with [GitHub Spec Kit](https://github.github.io/spec-kit/): goal mod
 | 8 | Assignment 4 analysis, evidence and learning log | [`docs/a4/`](docs/a4/) |
 
 Supporting documents for deliverable 5:
-- [`docs/goal-model.md`](docs/goal-model.md): team goal model, sprint scope, goal relationships, and conflict decisions
-- [`docs/traceability.md`](docs/traceability.md): Requirements Traceability Matrix (interview evidence → goal → REQ → code → status) for V1 and V2
+- [`docs/goal-model.md`](docs/goal-model.md): team goal model, sprint scope, goal relationships, conflict decisions, and the V2 and V3 changes
+- [`docs/traceability.md`](docs/traceability.md): Requirements Traceability Matrix (interview evidence → goal → REQ → code → status) for V1, V2 and V3
 - [`docs/initial-spec.md`](docs/initial-spec.md): the initial requirements (REQ-01 to REQ-22) before Spec Kit
 
 Assignment 4 documents in [`docs/a4/`](docs/a4/):

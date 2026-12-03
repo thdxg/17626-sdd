@@ -122,7 +122,7 @@ From Antoine, head chef: when the station lead can't confirm a dish, typing the 
 - **Over CR-2:** V2 has no defect under the spec, and the obstacle is only likelihood Medium and criticality Minor. Fixing the real setup needs a backend, which the constitution rules out.
 
 **Conflicts between requests, and which request takes priority:**
-- **CR-1 vs. CR-3:** CR-1 takes priority. CR-1 wants the cook to read the screen at a glance, but CR-3 adds a sign-in at the same screen. We keep both in the goal model and mark the conflict as C-13. CR-3 stays for a later version.
+- **CR-1 vs. CR-3:** CR-1 takes priority. CR-1 wants the cook to read the screen at a glance, but CR-3 adds a sign-in at the same screen. We keep both in the goal model and mark the conflict as C-14. (Renumbered from C-13 in Step 6, because the living-spec branch, now V3, uses C-13 for readable text vs. alert noise and fit.) CR-3 stays for a later version.
 - **CR-3 vs. CR-4:** Neither is built this sprint. If both come later, CR-4 (speed in a rush, G-83) takes priority, the same as our A3 decision in C-4 (one tap to confirm). We mark the conflict as C-14.
 
 **Disagreement that remained:**

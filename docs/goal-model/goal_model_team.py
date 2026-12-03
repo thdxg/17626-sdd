@@ -19,6 +19,8 @@ ID RANGES (numbered top-down in tree order, area by area)
   G-72..G-76    Guest-facing
   G-77..G-82    Privacy
   G-83..G-88    Non-functional and soft goals
+  G-89          V2: added from the V1 evaluation
+  G-90          V3: added for A4-CR-1 (readable from the station)
 
 Graph Info (Mermaid)
   thick green border  = in the sprint scope (MUST or SHOULD), built in Prototype V1
@@ -322,6 +324,10 @@ g83 = reg(SoftGoal("G-83: Minimize[AllergyHandlingTimeDuringRush]",
 g86 = reg(SoftGoal("G-86: Reduce[NonCriticalAlertNoise]",
                   refinements=[Refinement(False, [g33, g65], "H6")]),
          "E G-35; S G-61; Y G-45", "S: Antoine L30, L113 | Y: A[02:08:15]", "PARENT")
+# V3 (A4-CR-1): Antoine's change request. A cook who cannot read the allergen from the station
+# starts the plate before checking the ticket, so it supports G-2. Made testable as REQ-23.
+g90 = reg(SoftGoal("G-90: Maximize[AllergyDetailsReadableFromStation]", performs=by(KDS), leaf=True),
+          "V3 (A4-CR-1)", "A4-CR-1: Antoine", "MUST")
 g5 = reg(SoftGoal("G-5: Increase[StaffTrustInAllergySystem]",
                   refinements=[Refinement(False, [g83, g86, g87, g88], "H6")]),
          "E G-39", "", "PARENT")
@@ -336,7 +342,7 @@ g3 = reg(AchieveGoal("G-3: AllergySafePlateServed <b>If</b> AllergyDisclosedBefo
                      refinements=[Refinement(True, [g6, g20, g29, g37, g40, g45, g49], "P1")]),
          "S G-2; Y G-2, G-3; E G-41, G-3, G-5", "S: Kayla L24 | Y: A[02:12:21]", "PARENT")
 g2 = reg(AvoidGoal("G-2: AllergenServedToAllergicGuest",
-                   refinements=[Refinement(False, [g62, g3, g54, g59], "H4 H8")]),
+                   refinements=[Refinement(False, [g62, g3, g54, g59, g90], "H4 H8")]),
          "E G-1; S G-96, G-63; Y G-1, G-49, G-73", "S: (G-96 inferred) | Y: A[02:07:42], S[18:59:22]", "PARENT", tacit=True)
 g1 = reg(SoftGoal("G-1: Improve[BistroReputationForAllergySafety]",
                   refinements=[Refinement(False, [g2, g4, g5, g71], "H12")]),
@@ -369,6 +375,7 @@ CONFLICTS = {
     "C-10": ConflictLink(g28, g85),  # Antoine ask me in person in a rush vs Kayla fewer trips to the kitchen
     "C-11": ConflictLink(g19, g77),    # Kayla keep notes across devices vs Sofia no stored data without consent
     "C-12": ConflictLink(g89, g25),    # V2: never confirm a dish with the allergen vs a chef-approved change could make it safe
+    "C-13": ConflictLink(g90, g86),    # V3: larger, more distinct allergy text vs little alert noise (and the ticket still fits)
 }
 
 LINKS = [
@@ -383,7 +390,7 @@ LINKS = [
 
 # =============================================================================
 # SPEC TRACE  (specs/001-allergy-order-round-trip/spec.md)
-# REQ-01..REQ-17 and REQ-20 are MUST, the other REQ-18..REQ-22 are SHOULD.
+# REQ-01..REQ-17, REQ-20 and REQ-23 are MUST, the other REQ-18..REQ-22 are SHOULD.
 # REQ-10 also traces to G-70: found while reviewing the spec on 11/16, because the tablet said
 # "Cannot confirm" for a dish with missing information while the kitchen could still "Confirm" it.
 # =============================================================================
@@ -393,7 +400,7 @@ REQS = {
     "REQ-09": ["G-34"], "REQ-10": ["G-38", "G-70", "G-89"], "REQ-11": ["G-39"], "REQ-12": ["G-41"],
     "REQ-13": ["G-43"], "REQ-14": ["G-50"], "REQ-15": ["G-51"], "REQ-16": ["G-70"],
     "REQ-17": ["G-84"], "REQ-18": ["G-13"], "REQ-19": ["G-17"], "REQ-20": ["G-25"],
-    "REQ-21": ["G-33"], "REQ-22": ["G-53"],
+    "REQ-21": ["G-33"], "REQ-22": ["G-53"], "REQ-23": ["G-90"],
 }
 
 # Sprint assumptions from the spec, shown as domain hypotheses (A-1 is goal G-63, marked ASSUME).
@@ -513,7 +520,7 @@ def sprint_keep():
 VIEWS = {
     "sprint-a-table": dict(title="Sprint view A: at the table", roots=["G-6", "G-20", "G-62"], keep="sprint"),
     "sprint-b-kitchen": dict(title="Sprint view B: in the kitchen and back", roots=["G-29", "G-37", "G-40", "G-49", "G-44"], keep="sprint"),
-    "sprint-c-soft": dict(title="Sprint view C: soft goals", roots=["G-83", "G-86"], keep="sprint"),
+    "sprint-c-soft": dict(title="Sprint view C: soft goals", roots=["G-83", "G-86", "G-90"], keep="sprint"),
     "1-top": dict(title="Top-level goals", roots=["G-1"],
                   cut=["G-62", "G-3", "G-54", "G-59", "G-72", "G-77", "G-83", "G-86"]),
     "2-order": dict(title="Recording the allergy and checking dishes", roots=["G-6", "G-20"]),

@@ -61,6 +61,20 @@ Re-evaluated Wed 11/18 on https://17626-sdd-v2.vercel.app/ (tag `v2`): Table 12,
 
 **Not changed in V2, kept as open questions:** O-03 (C-1: "Not confirmed" on most dishes for an allergy seat; ask Kayla) and O-05 (a preference does not reach the kitchen; judged as intended, since a preference needs no kitchen action).
 
+## Version 3
+
+V3 adds one requirement, REQ-23, for Assignment 4 change request A4-CR-1. It was built on the living-spec branch (`a4-living-kuanwen-c`): the spec was revised first (spec Clarifications, Session 2026-12-02), then the plan, tasks and code. No other requirement ID or wording changed.
+
+Evaluated 2026-12-02 and 2026-12-03 by Steven on the branch (`npm run dev`, Chrome at 100 % zoom, 1920 × 1080, the five-status state from `docs/a4/tools/README.md`); full results in `docs/a4/evidence-living.md`. Deployed at https://17626-sdd-v3.vercel.app/ (tag `v3`).
+
+| Requirement | Change from V2 | Interview Evidence | Goal Model Reference | Code / Implementation | V2 Status | V3 Status |
+|---|---|---|---|---|---|---|
+| **REQ-23** [MUST]: Allergen name and kitchen display status of each allergy item at least 16 arcmin from 2 m (about 34 px); each of the five kitchen display statuses (Sent, Acknowledged, Confirmed, Cannot confirm, Signed off) has its own word and a sign that is not colour | New. The allergen gets its own large line, each status a glyph and border style, and a signed-off item reads "Signed off" on the kitchen display (the tablet still shows "OK to serve") | A4-CR-1, Antoine: "From the line, my cooks can't make out the allergy details on the kitchen display."<br>Antoine L66 (S): "with the allergen named plainly—not just a tiny symbol" | G-90 (new; conflict C-13 with G-86) | `config.ts` (`STATION_TEXT_PX`, `SCREEN_PX_PER_MM`, `STATION_DISTANCE_M`); `domain/readability.ts` `visualAngleArcmin`; `domain/labels.ts` `kitchenItemParts`, `kitchenDisplayStatus`, `STATUS_SIGN`; `views/kitchen/AllergyItemRow.tsx`; `.allergen-line`, `.status-badge` in `index.css` | Not satisfied: allergen and status 16 px (7.6 arcmin); 10 of 10 status pairs alike without colour; a signed-off item read "Confirmed" | Fully satisfied: allergen and status 42 px (20.1 arcmin, target 20); 0 of 10 pairs alike without colour, all five told apart in grayscale; read-aloud from the station 0 misreads in 10 reads |
+
+**Unchanged in V3 (re-checked):** every row of `docs/a4/regression-checklist.md` (REQ-01 to REQ-22, SC-006, SC-008) still holds, and 258 of 258 tests pass. REQ-12: 374–1374 ms in three trials, inside 5 s. One deliberate change: after sign-off the kitchen display shows "Signed off" instead of "Confirmed" (REQ-23); REQ-13 and REQ-15 on the tablet are unchanged.
+
+**Known limits, kept as open questions:** capital height is 14.1 arcmin, below 16, even though the font size passes (spec A-14); the dish name is still small, and it took the reader most of the time per read (problem 9 in `docs/a4/evidence-living.md`).
+
 ## Open evidence gaps
 
 - REQ-19 (G-17) and REQ-22 (G-53) come only from Ethan's Assignment 2 model, which has no transcript references. Both are SHOULD.
