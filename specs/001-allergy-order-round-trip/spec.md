@@ -610,6 +610,10 @@ Added by A4-CR-1:
   (Night Shift) setting. No stakeholder measured the light at the station.
 - A-14: WCAG has no criterion for viewing distance, so the font size as a visual angle from the
   station is the proxy for "readable from the station" (16 arcmin minimum, 20 arcmin target).
+  Source of the two numbers: ANSI/HFES 100 (Human Factors Engineering of Computer Workstations)
+  gives 16 arcmin as the smallest character height for reading and 20 arcmin as the preferred
+  height (cited by Yuting; see `docs/a4/quality-requirement.md`, sections 4.2 and 5). We apply
+  them to the font size, not the capital height, which is about 0.7 of it.
 
 ## Conflict Decisions
 
