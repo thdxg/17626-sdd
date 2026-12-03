@@ -81,41 +81,137 @@
     return { rows, summary }
   }
 
+  /** Text of an icon or symbol inside the status: ::before / ::after content and child svg/img. */
+  const iconOf = (el) => {
+    const pseudo = ['::before', '::after']
+      .map((p) => getComputedStyle(el, p).content)
+      .filter((c) => c && c !== 'none' && c !== 'normal' && c !== '""')
+    const kids = [...el.querySelectorAll('svg, img, [aria-hidden="true"], [data-icon]')].map(
+      (k) => k.getAttribute('data-icon') || k.getAttribute('alt') || k.tagName.toLowerCase() + ':' + (k.outerHTML.length % 997),
+    )
+    return [...pseudo, ...kids].join(' ') || 'none'
+  }
+  const isRed = (c) => c && c.a > 0 && c.r >= 150 && c.g <= 110 && c.b <= 110
+
   /**
-   * Status distinctness (CR-1). Lists every kitchen status on the screen with its text colour,
-   * background, border and weight, and the contrast between each pair of status colours. Two
-   * statuses that differ only in the word itself have identical styles here.
+   * Status distinctness (CR-1, AC-2). Lists every kitchen status on the screen and compares each
+   * pair twice:
+   * - sameStyle: every visual property is identical, colours included.
+   * - sameWithoutColour: identical once every colour is ignored. AC-2 counts these pairs, because
+   *   WCAG 1.4.1 asks for a sign that is not colour (weight, style, case, border width or style,
+   *   shape, icon). The status word itself is not counted as a sign.
+   * A signed-off item is reported as "Signed off" even when its status text still reads
+   * "Confirmed" (V2), so the V2 baseline shows that pair as identical.
    */
   function auditStatusStyles() {
     const seen = new Map()
     document.querySelectorAll('[data-testid="kitchen-status"]').forEach((el) => {
       const word = el.textContent.trim()
-      if (seen.has(word)) return
+      const item = el.closest('[data-testid="kitchen-item"]')
+      const signedOff = [...(item?.querySelectorAll('.record') ?? [])].some((r) => r.textContent.trim().startsWith('Signed off'))
+      const status = signedOff && word !== 'Signed off' ? `Signed off (shows "${word}")` : word
+      if (seen.has(status)) return
       const cs = getComputedStyle(el)
-      seen.set(word, {
-        status: word,
+      const ownBg = parseRgb(cs.backgroundColor)
+      const sides = ['Top', 'Right', 'Bottom', 'Left']
+      seen.set(status, {
+        status,
+        word,
         colour: fmt(parseRgb(cs.color)),
         background: fmt(bgOf(el)),
-        border: cs.borderLeftColor + ' ' + cs.borderLeftWidth,
+        borderColour: sides.map((s) => (parseFloat(cs[`border${s}Width`]) > 0 ? cs[`border${s}Color`] : '-')).join(' '),
+        // colour-free signs
         weight: cs.fontWeight,
+        fontStyle: cs.fontStyle,
+        textTransform: cs.textTransform,
+        decoration: cs.textDecorationLine,
+        border: sides.map((s) => `${cs[`border${s}Width`]} ${cs[`border${s}Style`]}`).join(' / '),
+        radius: cs.borderRadius,
+        filled: !!(ownBg && ownBg.a > 0),
+        icon: iconOf(el),
         px: parseFloat(cs.fontSize),
-        dataStatus: el.getAttribute('data-status') ?? el.closest('[data-status]')?.getAttribute('data-status') ?? null,
+        red: isRed(parseRgb(cs.color)) || isRed(ownBg) || sides.some((s) => isRed(parseRgb(cs[`border${s}Color`]))),
       })
     })
     const rows = [...seen.values()]
     console.table(rows)
+    const shapeKeys = ['weight', 'fontStyle', 'textTransform', 'decoration', 'border', 'radius', 'filled', 'icon', 'px']
+    const colourKeys = ['colour', 'background', 'borderColour']
+    const same = (a, b, keys) => keys.every((k) => a[k] === b[k])
     const pairs = []
     for (let i = 0; i < rows.length; i++)
       for (let j = i + 1; j < rows.length; j++) {
         const a = rows[i], b = rows[j]
         pairs.push({
           pair: `${a.status} / ${b.status}`,
-          sameStyle: a.colour === b.colour && a.background === b.background && a.border === b.border && a.weight === b.weight,
+          sameWord: a.word === b.word,
+          sameStyle: same(a, b, [...shapeKeys, ...colourKeys]),
+          sameWithoutColour: same(a, b, shapeKeys),
           colourContrast: Math.round(ratio(parseRgb(a.colour), parseRgb(b.colour)) * 100) / 100,
         })
       }
     console.table(pairs)
-    return { rows, pairs }
+    const summary = {
+      statuses: rows.length,
+      pairs: pairs.length,
+      pairsSameWithoutColour: pairs.filter((p) => p.sameWithoutColour).length,
+      pairsSameWord: pairs.filter((p) => p.sameWord).length,
+      redStatuses: rows.filter((r) => r.red).map((r) => r.status),
+    }
+    if (rows.length < 5) console.warn(`Only ${rows.length} statuses on screen; AC-2 needs all five (README, "Five-status state").`)
+    console.log('summary', summary)
+    return { rows, pairs, summary }
+  }
+
+  /**
+   * AC-1 in one call. Measures the allergen line (the first detail line of each allergy item,
+   * "<allergen> · <severity> · Traces: … · seat …") and the status word of every allergy item,
+   * and converts the smallest of each to arcmin at the station distance. It reports two sizes:
+   * - fontArcmin: the CSS font size, as section 3 of quality-requirement.md measures it.
+   * - capArcmin: the height of a capital letter in that font, which is what character-height
+   *   guidance such as ANSI/HFES 100 refers to. It is about 0.7 of the font size.
+   * It also checks that each allergy ticket fits in the window without scrolling (AC-1 boundary).
+   */
+  function ac1({ pxPerMm = 3.6, distanceM = 2 } = {}) {
+    const ctx = document.createElement('canvas').getContext('2d')
+    const capPx = (el) => {
+      const cs = getComputedStyle(el)
+      ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+      return ctx.measureText('H').actualBoundingBoxAscent
+    }
+    const arc = (px) => visualAngleQuiet({ cssPx: px, pxPerMm, distanceM })
+    const rows = []
+    document.querySelectorAll('[data-testid="kitchen-item"][data-kind="allergy"]').forEach((item, i) => {
+      const parts = [
+        ['allergen', item.querySelector('.item-lines li')],
+        ['status', item.querySelector('[data-testid="kitchen-status"]')],
+      ]
+      for (const [part, el] of parts) {
+        if (!el) continue
+        const px = parseFloat(getComputedStyle(el).fontSize)
+        const cap = capPx(el)
+        rows.push({ item: i + 1, part, text: el.textContent.trim().slice(0, 40), fontPx: px, fontArcmin: arc(px), capPx: Math.round(cap * 10) / 10, capArcmin: arc(cap) })
+      }
+    })
+    console.table(rows)
+    const smallest = (part) => rows.filter((r) => r.part === part).sort((a, b) => a.fontPx - b.fontPx)[0] ?? null
+    const tickets = [...document.querySelectorAll('[data-testid="ticket"]')]
+      .filter((t) => t.querySelector('[data-kind="allergy"]'))
+      .map((t, i) => {
+        const h = Math.round(t.getBoundingClientRect().height)
+        return { ticket: i + 1, heightPx: h, fitsWindow: h <= innerHeight }
+      })
+    console.table(tickets)
+    const summary = {
+      pxPerMm,
+      distanceM,
+      smallestAllergen: smallest('allergen'),
+      smallestStatus: smallest('status'),
+      everyTicketFits: tickets.every((t) => t.fitsWindow),
+      viewport: `${innerWidth}x${innerHeight}`,
+    }
+    console.log('summary', summary)
+    return { rows, tickets, summary }
   }
 
   /**
@@ -125,10 +221,12 @@
    * pxPerMm: physical pixel density of the kitchen screen in CSS px per mm (measure a 100 px box
    * on the real screen with a ruler: pxPerMm = 100 / measured mm).
    */
-  function visualAngle({ cssPx, pxPerMm, distanceM }) {
+  function visualAngleQuiet({ cssPx, pxPerMm, distanceM }) {
     const mm = cssPx / pxPerMm
-    const arcmin = (2 * Math.atan(mm / 2 / (distanceM * 1000)) * 180 * 60) / Math.PI
-    const r = { cssPx, mm: Math.round(mm * 10) / 10, distanceM, arcmin: Math.round(arcmin * 10) / 10 }
+    return Math.round(((2 * Math.atan(mm / 2 / (distanceM * 1000)) * 180 * 60) / Math.PI) * 10) / 10
+  }
+  function visualAngle({ cssPx, pxPerMm, distanceM }) {
+    const r = { cssPx, mm: Math.round((cssPx / pxPerMm) * 10) / 10, distanceM, arcmin: visualAngleQuiet({ cssPx, pxPerMm, distanceM }) }
     console.log(r)
     return r
   }
@@ -195,6 +293,7 @@
   Object.assign(window, {
     auditKitchenText,
     auditStatusStyles,
+    ac1,
     visualAngle,
     watchStatus,
     markKitchenAction,
@@ -202,6 +301,6 @@
     startReasonTimer,
   })
   console.log(
-    'A4 tools loaded: auditKitchenText, auditStatusStyles, visualAngle, watchStatus, markKitchenAction, statusResults, startReasonTimer',
+    'A4 tools loaded: auditKitchenText, auditStatusStyles, ac1, visualAngle, watchStatus, markKitchenAction, statusResults, startReasonTimer',
   )
 })()
