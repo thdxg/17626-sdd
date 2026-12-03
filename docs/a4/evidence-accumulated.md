@@ -3,8 +3,8 @@
 - **Member:** Yuting Wang
 - **Mode:** accumulated
 - **Branch:** `a4-accumulated-ytw-wyt`
-- **Claude Code model:** `claude-opus-5-5` in the Step 4 session (all 309 replies in the session log). Fresh-session probe (23:58 on 2026-12-02 to 00:13 on 2026-12-03): `claude-opus-5-5` (all 127 replies). Logs: `78a3e2ac…jsonl` (Step 4), `87b25bc3…jsonl` (probe). _TODO: confirm it matches the group's agreed model._
-- **Effort level:** `xhigh` in the Step 4 session (all 309 replies in the session log). Probe: `xhigh` (all 127 replies). _TODO: confirm it matches the group's agreed level._
+- **Claude Code model:** `claude-opus-5-5` in the Step 4 session (all 309 replies in the session log). Fresh-session probe (23:58 on 2026-12-02 to 00:13 on 2026-12-03): `claude-opus-5-5` (all 127 replies). Logs: `78a3e2ac…jsonl` (Step 4), `87b25bc3…jsonl` (probe). This matches the model the group agreed on (Opus 5.5).
+- **Effort level:** `xhigh` in the Step 4 session (all 309 replies in the session log). Probe: `xhigh` (all 127 replies). **This differs from the level the group agreed on (medium).** Reason: I started Step 4 without confirming the agreed level in the group chat, and set `xhigh`; I then kept `xhigh` for the probe so that my two sessions match each other. The effort level is therefore a confound when comparing my branch with the other two modes (Ethan's evidence records medium).
 - **Time spent:** Step 4: 1 h 27 min, 22:08 to 23:35 on 2026-12-02 (first message to the session exit). Step 5: about 35 min, about 23:40 on 2026-12-02 to 00:14 on 2026-12-03 (automated checks, AC-3 with Chloris, fresh-session probe). Total about 2 h 2 min
 - **Session logs:** `docs/a4/session-logs-accumulated/`, copied after Step 5 with `bash a4-kit/a4-setup.sh save-logs accumulated`
 
