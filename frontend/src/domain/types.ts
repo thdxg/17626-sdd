@@ -75,6 +75,20 @@ export interface Seat {
 
 export type KitchenStatus = 'Sent' | 'Acknowledged' | 'Confirmed' | 'Cannot confirm'
 
+/**
+ * REQ-23 (specs/002 data-model.md): the status word on the kitchen display. Derived from
+ * kitchenStatus and signOff, never stored; the tablet does not use it.
+ */
+export type KitchenDisplayStatus = KitchenStatus | 'Signed off'
+
+export const KITCHEN_DISPLAY_STATUSES: readonly KitchenDisplayStatus[] = [
+  'Sent',
+  'Acknowledged',
+  'Confirmed',
+  'Cannot confirm',
+  'Signed off',
+]
+
 export interface OrderItem {
   id: string
   tableId: string

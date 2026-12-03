@@ -1,9 +1,9 @@
-// An allergy item on the kitchen display: kitchenItemText lines, the kitchen status as text, the
-// saved review / reason / sign-off, and only the buttons offeredActions returns.
-// REQ-06, REQ-07, REQ-10, REQ-11, REQ-14
+// An allergy item on the kitchen display: the allergen names (station size) and other item lines,
+// the kitchen status as text, the saved review / reason / sign-off, and only the buttons
+// offeredActions returns. REQ-06, REQ-07, REQ-10, REQ-11, REQ-14, REQ-23
 import { useState } from 'react'
 import { offeredActions } from '../../domain/kitchen'
-import { LABEL, kitchenItemText } from '../../domain/labels'
+import { LABEL, kitchenDisplayStatus, kitchenItemParts } from '../../domain/labels'
 import type { DishRecord, OrderItem, Role, Ticket } from '../../domain/types'
 import { useDispatch } from '../../store/useAppState'
 import { formatTime } from '../time'
@@ -13,17 +13,28 @@ export function AllergyItemRow({ item, dish, ticket, role }: { item: OrderItem; 
   const dispatch = useDispatch()
   const [reasonOpen, setReasonOpen] = useState(false)
   const actions = offeredActions(item, ticket, dish, role)
+  const parts = kitchenItemParts(item, dish)
+  const status = kitchenDisplayStatus(item)
   return (
     <li className="kitchen-item allergy" data-testid="kitchen-item" data-kind="allergy" data-dish={item.dishId} data-seat={item.seatNumber}>
       <div className="item-head">
         <span className="dish-name">{dish.name}</span>
-        <span className="status" data-testid="kitchen-status">
-          {item.kitchenStatus}
+        {/* REQ-23: the five status words each get their own non-colour sign in index.css, keyed on data-status. */}
+        <span className="status" data-testid="kitchen-status" data-status={status ?? undefined}>
+          {status}
         </span>
       </div>
+      {/* REQ-23: the allergen <li> must stay first in .item-lines (the team's measure.js reads it). */}
       <ul className="item-lines">
-        {kitchenItemText(item, dish).map((line) => (
-          <li key={line}>{line}</li>
+        {parts.allergens.map((line) => (
+          <li key={line} className="allergen" data-testid="kitchen-allergen">
+            {line}
+          </li>
+        ))}
+        {parts.details.map((line) => (
+          <li key={line} className="detail">
+            {line}
+          </li>
         ))}
       </ul>
       {item.review && (
@@ -39,7 +50,7 @@ export function AllergyItemRow({ item, dish, ticket, role }: { item: OrderItem; 
       )}
       {item.signOff && (
         <p className="record">
-          Signed off by {item.signOff.role} at {formatTime(item.signOff.at)}
+          {LABEL.signedOff} by {item.signOff.role} at {formatTime(item.signOff.at)}
         </p>
       )}
       <div className="row actions">

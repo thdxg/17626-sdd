@@ -1,10 +1,10 @@
 // The closed set of status text (contracts/ui.md §Allowed status text, Constitution I).
 // Every status string that reaches a screen comes from here.
-import type { AllergenId, Allergy, DishRecord, Equipment, OrderItem } from './types'
+import type { AllergenId, Allergy, DishRecord, Equipment, KitchenDisplayStatus, OrderItem } from './types'
 import { SEVERITY_DISPLAY } from './types'
 import { allergenName } from '../data/allergens'
 
-// REQ-05, REQ-08, REQ-13, REQ-15, REQ-16
+// REQ-05, REQ-08, REQ-13, REQ-15, REQ-16, REQ-23
 export const LABEL = {
   notConfirmed: 'Not confirmed',
   cannotConfirm: 'Cannot confirm',
@@ -15,7 +15,20 @@ export const LABEL = {
   kitchenSent: 'Kitchen: Sent',
   kitchenAcknowledged: 'Kitchen: Acknowledged',
   reasonPrefix: 'Reason: ',
+  /** Kitchen display only (REQ-23); also starts the sign-off record line (REQ-14). */
+  signedOff: 'Signed off',
 } as const
+
+/**
+ * REQ-23 (specs/002 R-23): the status word for an item on the kitchen display. "Signed off" only
+ * for a "Confirmed" item with a sign-off; otherwise the stored kitchen status wins. Null for a
+ * normal item, which shows no status (REQ-06, REQ-21).
+ */
+export function kitchenDisplayStatus(item: OrderItem): KitchenDisplayStatus | null {
+  if (item.isAllergyOrder !== true || item.kitchenStatus === null) return null
+  if (item.kitchenStatus === 'Confirmed' && item.signOff !== null) return LABEL.signedOff
+  return item.kitchenStatus
+}
 
 /** REQ-04 */
 export function containsLabel(allergen: AllergenId): `Contains ${string}` {
@@ -52,23 +65,31 @@ export function crossContactLabel(eq: Equipment): `Cross-contact: ${string}` {
 }
 
 /**
- * Text lines for one allergy item on the kitchen display (data-model.md §Kitchen item text):
- * allergens, severities, traces ("yes" if any snapshot allergy says so, R-17), seat,
- * cross-contact, and the picked change last. REQ-06, REQ-07, REQ-20
+ * The kitchen item text split in two (specs/002 R-24): the allergen names, shown at station size,
+ * and the other lines: severities, traces ("yes" if any snapshot allergy says so, R-17), seat,
+ * cross-contact, and the picked change last. REQ-06, REQ-07, REQ-20, REQ-23
  */
-export function kitchenItemText(item: OrderItem, dish: DishRecord): string[] {
+export function kitchenItemParts(item: OrderItem, dish: DishRecord): { allergens: string[]; details: string[] } {
   const snapshot = item.allergySnapshot ?? []
   const allergens = [...new Set(snapshot.flatMap((a) => a.allergens))].map(allergenName)
   const severities = [...new Set(snapshot.map((a) => a.severity))].map((s) => SEVERITY_DISPLAY[s])
-  const lines = [
-    ...allergens,
+  const details = [
     ...severities,
     tracesLabel(snapshot.some((a) => a.traces)),
     `seat ${item.seatNumber}`,
     ...dish.sharedEquipment.map(crossContactLabel),
   ]
-  if (item.pickedChange !== null) lines.push(changeLabel(item.pickedChange))
-  return lines
+  if (item.pickedChange !== null) details.push(changeLabel(item.pickedChange))
+  return { allergens, details }
+}
+
+/**
+ * Text lines for one allergy item on the kitchen display (data-model.md §Kitchen item text):
+ * allergens first, then the other lines of kitchenItemParts. REQ-06, REQ-07, REQ-20
+ */
+export function kitchenItemText(item: OrderItem, dish: DishRecord): string[] {
+  const { allergens, details } = kitchenItemParts(item, dish)
+  return [...allergens, ...details]
 }
 
 /**

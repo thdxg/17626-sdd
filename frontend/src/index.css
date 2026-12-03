@@ -129,7 +129,10 @@ ul { list-style: none; margin: 0; padding: 0; }
   border-radius: 10px;
   padding: 0.75rem;
 }
-.ticket.allergy { border-left: 6px solid var(--alarm); }
+/* REQ-23 (specs/002 R-25): red only with "ALLERGY – NOT ACKNOWLEDGED"; an acknowledged allergy
+   ticket keeps the same edge in ink (C-3, G-86). */
+.ticket.allergy { border-left: 6px solid var(--ink); }
+.ticket.allergy.unacknowledged { border-left-color: var(--alarm); }
 .ticket-head { display: flex; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
 .alarm {
   margin: 0.25rem 0 0.5rem;
@@ -150,3 +153,99 @@ ul { list-style: none; margin: 0; padding: 0; }
 .record { margin: 0.2rem 0; font-size: 0.85rem; color: var(--muted); }
 .actions { margin-top: 0.3rem; }
 .cannot-confirm-form { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.4rem; }
+
+/* ---------------------------------------------------------------------------------------------
+   REQ-23 (specs/002-kitchen-legibility): allergy items readable from the station, 2 m away.
+   Kitchen display only; the tablet keeps the rules above.
+   --------------------------------------------------------------------------------------------- */
+
+/* R-21: an allergy ticket takes a full row, and its items sit side by side, so the standard order
+   (three dishes) is one item tall and fits in a 950 px viewport (B-4). */
+.ticket.allergy { grid-column: 1 / -1; }
+.ticket.allergy .ticket-items {
+  display: grid;
+  gap: 0 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
+}
+
+/* Dish name on top, then the status word, then the item lines, records and buttons. */
+.kitchen-item.allergy { padding: 0.6rem 0 0.75rem; }
+.kitchen-item.allergy .item-head { flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+.kitchen-item.allergy .dish-name { font-size: 1.5rem; line-height: 1.3; margin-right: 0; }
+.kitchen-item.allergy .item-lines { align-items: baseline; gap: 0.2rem 1rem; margin: 0.4rem 0; }
+
+/* R-19: station size, 2.75rem = 44 px = 21.0 arcmin at 2 m (minimum 34 px, target 42 px). Never
+   cut off: long words wrap instead. */
+.kitchen-item.allergy .allergen,
+.kitchen-item.allergy .status {
+  font-size: 2.75rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.kitchen-item.allergy .allergen { font-weight: 800; color: var(--ink); }
+
+/* R-20: each status word has its own non-colour signs, all on the status element itself (the
+   team's style audit reads only that element): a symbol, the border style and width, the corners,
+   a fill, the weight and the slant. Colour is only a hint and is never red; nothing moves. The
+   symbol has empty alternative text, so a screen reader reads the word once. */
+.kitchen-item.allergy .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.05em 0.45em;
+  border: 4px solid;
+  background: transparent;
+}
+.kitchen-item.allergy .status::before { font-style: normal; }
+
+.kitchen-item.allergy .status[data-status='Sent'] {
+  color: #3f3f3b;
+  border-color: #3f3f3b;
+  border-style: dashed;
+  border-radius: 999px;
+  font-weight: 700;
+  font-style: italic;
+}
+.kitchen-item.allergy .status[data-status='Sent']::before { content: '○'; content: '○' / ''; }
+
+.kitchen-item.allergy .status[data-status='Acknowledged'] {
+  color: #1d4486;
+  border-color: #1d4486;
+  border-style: dotted;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.kitchen-item.allergy .status[data-status='Acknowledged']::before { content: '◐'; content: '◐' / ''; }
+
+.kitchen-item.allergy .status[data-status='Confirmed'] {
+  color: #1b5e20;
+  border-color: #1b5e20;
+  border-style: solid;
+  border-radius: 8px;
+  font-weight: 800;
+}
+.kitchen-item.allergy .status[data-status='Confirmed']::before { content: '✓'; content: '✓' / ''; }
+
+.kitchen-item.allergy .status[data-status='Cannot confirm'] {
+  color: #7a4100;
+  border-color: #7a4100;
+  border-width: 6px;
+  border-style: double;
+  border-radius: 0;
+  font-weight: 800;
+}
+.kitchen-item.allergy .status[data-status='Cannot confirm']::before { content: '✕'; content: '✕' / ''; }
+
+.kitchen-item.allergy .status[data-status='Signed off'] {
+  color: #ffffff;
+  background: #1b5e20;
+  border-color: #1b5e20;
+  border-style: solid;
+  border-radius: 8px;
+  font-weight: 800;
+}
+.kitchen-item.allergy .status[data-status='Signed off']::before { content: '✓✓'; content: '✓✓' / ''; }
+
+/* R-22: the other allergy details larger and darker than before, below station size. */
+.kitchen-item.allergy .detail { font-size: 1.375rem; line-height: 1.4; font-weight: 600; color: var(--ink); }
+.kitchen-item.allergy .record { font-size: 1.125rem; color: #3d3d39; }
