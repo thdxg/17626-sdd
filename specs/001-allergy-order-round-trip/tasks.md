@@ -11,7 +11,7 @@ description: "Task list for Allergy Order Round Trip"
 
 **Tests**: Included. Constitution V says work is done only when the acceptance examples of its REQ IDs pass, and quickstart.md §2 maps every acceptance scenario to a Vitest file. Within each story, write the tests first and confirm they fail.
 
-**Organization**: Tasks are grouped by user story. All five stories are P1 (spec.md). SHOULD requirements (REQ-18…REQ-22) are in a separate phase that starts only after the MUST gate (Constitution IV, SC-007). Those tasks keep their story label. Phase 11 holds the V2 tasks from the revised spec (2026-11-17: REQ-06, REQ-08, REQ-10, REQ-20); they also keep their story labels.
+**Organization**: Tasks are grouped by user story. All five stories are P1 (spec.md). SHOULD requirements (REQ-18…REQ-22) are in a separate phase that starts only after the MUST gate (Constitution IV, SC-007). Those tasks keep their story label. Phase 11 holds the V2 tasks from the revised spec (2026-11-17: REQ-06, REQ-08, REQ-10, REQ-20); they also keep their story labels. Phase 12 holds the A4-CR-1 tasks (2026-12-02: REQ-23, all in US3).
 
 ## Conventions (apply to every task)
 
@@ -278,6 +278,33 @@ description: "Task list for Allergy Order Round Trip"
 
 ---
 
+## Phase 12: A4-CR-1 — Allergy Details Readable from the Station (spec 2026-12-02)
+
+**Purpose**: Build REQ-23 [MUST] (G-90; spec.md §Clarifications, Session 2026-12-02; plan.md §A4-CR-1 update): the allergen name and the kitchen display status of each allergy item are at least 16 arcmin from 2 m (built at 42 px), and the five kitchen display statuses (Sent, Acknowledged, Confirmed, Cannot confirm, Signed off) each have their own word and a sign that is not colour. Only the kitchen display changes; the server tablet and the stored document do not. Write the tests first and confirm they fail. Every earlier test must still pass, except the one named in T088 that expects "Confirmed" as the kitchen status word after sign-off.
+
+**Independent Test**: With one allergy item in each kitchen display status on the kitchen display, the REQ-23 tests pass, and the manual Chrome and station checks (T095, T096) meet SC-009, SC-010 and SC-011.
+
+### Tests for A4-CR-1 (write first, confirm they fail)
+
+- [ ] T087 [P] [US3] Create `frontend/src/test/readability.test.ts`: `REQ-23` boundary examples for `visualAngleArcmin({ cssPx, pxPerMm: 3.6, distanceM: 2 })` — 33 px → 15.8 arcmin (below 16, fails), 34 px → 16.2 (passes, minimum), 42 px → 20.0 (target), each to one decimal; `visualAngleArcmin` of `STATION_TEXT_PX` with `SCREEN_PX_PER_MM` and `STATION_DISTANCE_M` from `frontend/src/config.ts` is ≥ 20 (target) and so ≥ 16 (minimum). — REQ: REQ-23 (SC-009, A-11, A-12, A-14)
+- [ ] T088 [P] [US3] In `frontend/src/test/kitchen.test.ts` add `REQ-23` cases: `kitchenDisplayStatus` returns "Signed off" for a Confirmed item with `signOff`, and the `kitchenStatus` for Sent, Acknowledged, Confirmed (not signed off) and Cannot confirm (US3 scenario 14); `STATUS_SIGN` has an entry for each of the five kitchen display statuses, the five glyphs are all different and the five badge styles are all different (0 of 10 pairs alike, US3 scenario 11); `kitchenItemParts(item, dish)` puts exactly the snapshot allergen names in `allergens` and `[...allergens, ...details]` equals `kitchenItemText(item, dish)` (REQ-06 words unchanged). Update the kitchen-status assertion after "Sign off" in `frontend/src/test/us4.review.test.tsx` from "Confirmed" to "Signed off", and keep its "Signed off by expediter" record check. — REQ: REQ-23, REQ-06, REQ-14
+- [ ] T089 [P] [US3] Create `frontend/src/test/us3.readability.test.tsx` (RTL, kitchen display as station lead, fixtures from `frontend/src/test/fixtures.ts` with one allergy item in each of the five kitchen display statuses): every allergy item has one `.allergen-line` whose text holds its allergen names, with inline `font-size` of `${STATION_TEXT_PX}px` (US3 scenario 10); every item has one `.status-badge` with the same font size, a `data-status-style` attribute, an `aria-hidden="true"` glyph and a `[data-testid="kitchen-status"]` whose text is exactly the status word; the five `data-status-style` values and the five glyphs are pairwise different (US3 scenario 11); the signed-off item's status word is "Signed off" and never "Confirmed" (US3 scenario 14); no status badge has the `alarm` class and only the unacknowledged ticket shows `.alarm` (C-13); the tablet for the signed-off item still shows "OK to serve" and the not-signed-off Confirmed item still does not (REQ-15). Extend the SC-002 sweep in `frontend/src/test/no-safe-wording.test.tsx` with this five-status kitchen state. — REQ: REQ-23, REQ-05, REQ-06, REQ-08, REQ-15 (SC-002, SC-009, SC-010)
+
+### Implementation for A4-CR-1
+
+- [ ] T090 [P] [US3] Add `STATION_TEXT_PX = 42`, `SCREEN_PX_PER_MM = 3.6` and `STATION_DISTANCE_M = 2` to `frontend/src/config.ts` (A-11, A-12; comment: 42 px = 20 arcmin target, minimum 34 px = 16 arcmin). Create `frontend/src/domain/readability.ts` with the pure `visualAngleArcmin({ cssPx, pxPerMm, distanceM })` = `2 · atan((cssPx / pxPerMm) / (2 · distanceM · 1000))` in arcmin. Run T087 until it passes. — REQ: REQ-23 (A-11, A-12, A-14)
+- [ ] T091 [US3] In `frontend/src/domain/labels.ts` add `LABEL.signedOff = "Signed off"`; `kitchenDisplayStatus(item)` (plan.md §A4-CR-1 update); `STATUS_SIGN: Record<KitchenDisplayStatus, { glyph, style }>` with Sent `→`/`dashed`, Acknowledged `○`/`thin`, Confirmed `✓`/`thick`, Cannot confirm `✕`/`double`, Signed off `✓✓`/`filled`; and `kitchenItemParts(item, dish)` returning `{ allergens, details }`, with `kitchenItemText` rebuilt as `[...allergens, ...details]` so its output does not change. Do not touch `dishLabels` (tablet). Run T088 until it passes. — REQ: REQ-23, REQ-06, REQ-14
+- [ ] T092 [US3] In `frontend/src/views/kitchen/AllergyItemRow.tsx` render, under the dish name, a `<p className="status-badge" data-status-style={…}>` with an `aria-hidden` glyph span and the `kitchen-status` span holding `kitchenDisplayStatus(item)`; then a `<p className="allergen-line">` with the allergen names; then the `details` lines as before. Set `style={{ fontSize: STATION_TEXT_PX }}` on the badge and the allergen line only. In `frontend/src/index.css` add `.allergen-line` (bold, `--ink`, line-height about 1.1) and `.status-badge` with one rule per `data-status-style` (dashed / thin solid / thick solid / double border in `--ink`; `filled` = `--ink` background with `--panel` text); never `--alarm` or `--muted` on these two; widen `.ticket-list` columns so "✕ Cannot confirm" at 42 px fits on one row. Leave `TicketCard.tsx`, `beep.ts`, the flash and `sortTickets` unchanged. Run T089 until it passes. — REQ: REQ-23, REQ-06, REQ-08, REQ-21 (C-13)
+- [ ] T093 [P] [US3] Update the design docs to match: `contracts/ui.md` §Kitchen display (status badge with glyph and style, allergen line at `STATION_TEXT_PX`, "Signed off" on a signed-off item) and §Allowed status text (add "Signed off" and the five glyphs); `data-model.md` (new §Kitchen display status and the `allergens`/`details` split under §Kitchen item text); `contracts/domain-api.md` (`kitchenDisplayStatus`, `STATUS_SIGN`, `kitchenItemParts`, `visualAngleArcmin`); `quickstart.md` §2 scenario map (US3 scenarios 10–15) and a new §3 **A4** part with the T094 and T095 steps. — REQ: REQ-23 (Constitution III)
+- [ ] T094 **A4 gate**: run `npm test`, `npm run lint` and `npm run build` in `frontend/`. Every test passes, including all earlier tests except the one updated in T088. — REQ: REQ-23 (SC-002, SC-007, SC-009, SC-010)
+
+### Check A4-CR-1 in the browser
+
+- [ ] T095 Manual check in Chrome at 100 % zoom in a 1920 × 1080 window (A-11), `npm run dev`. Tab A server, tab B station lead. From "Reset demo data", send the standard order from quickstart.md §3 step 3 (salad, steak frites, daily special for seat 3), then more allergy orders, and move items with the role switch until there is one allergy item in each of the five kitchen display statuses. Then: (a) in DevTools, read the computed `font-size` of every `.allergen-line` and every `.status-badge`, take the smallest of each, and turn it into arcmin with `visualAngleArcmin` (≥ 16 minimum, target ≥ 20; SC-009); (b) check with DevTools contrast that every kitchen text is ≥ 4.5:1 (WCAG 1.4.3); (c) check that the three-dish allergy ticket fits in the window without scrolling; (d) take a screenshot, turn it to grayscale, and check that all five statuses can be told apart (WCAG 1.4.1, SC-010); (e) check that red appears only on "ALLERGY – NOT ACKNOWLEDGED", that one sound plays per new allergy ticket, and that each status still reaches tab A within 5 s (REQ-21, REQ-12). Record each value; any miss is a defect against REQ-23. — REQ: REQ-23, REQ-06, REQ-08, REQ-12, REQ-21 (SC-009, SC-010, C-13)
+- [ ] T096 Read-aloud check from the station (SC-011, US3 scenario 13), on the same five-status state: a teammate who has not seen the screen stands 2 m from the kitchen display (A-12) and reads aloud the allergen and the status of the 5 allergy items, without walking closer or touching the screen. Do it at normal brightness, then at 50 % brightness with Night Shift set warm (A-13): 10 reads. Count allergen misreads and status misreads and time each read with a stopwatch. Pass: 0 allergen misreads and ≤ 1 status misread (target 0). Record the results. — REQ: REQ-23 (SC-011)
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -289,6 +316,7 @@ description: "Task list for Allergy Order Round Trip"
 - **Phase 9 (SHOULD)**: only after T063 passes (Constitution IV, SC-007).
 - **Phase 10 (Polish)**: after Phase 8; T073 after Phase 9 if SHOULD work is shipped.
 - **Phase 11 (V2)**: after the `v1` tag. T074 first; then the tests (T075–T078) before the code they cover (T079–T083); T084 gate; T085–T086 last.
+- **Phase 12 (A4-CR-1)**: after Phase 11. Tests T087–T089 first (in parallel); then T090 (with T087), T091 (with T088), T092 (needs T090 and T091; with T089); T093 any time after the design is fixed; T094 gate; T095, then T096 last.
 
 ### User Story Dependencies (shared files)
 
@@ -316,6 +344,7 @@ Domain tests for US3, US4 and US5 use T021 fixtures, so they can be written and 
 - US3: T043 (`labels.ts`), T044 (`kitchen.ts`), T046 (row components) in parallel after T042.
 - Phase 8: T061 and T062 in parallel.
 - Phase 9: T066 and T068 in parallel (different files).
+- Phase 12: T087, T088, T089 in parallel; T090 in parallel with T091; T093 in parallel with T090–T092.
 
 ---
 
