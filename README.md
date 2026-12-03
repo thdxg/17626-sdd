@@ -1,8 +1,8 @@
-# 17-626 Assignment 3: Spec-Driven Development
+# 17-626 Spec-Driven Development (Assignments 3 and 4)
 
 **Allergy Order Round Trip.** A prototype for a 90-seat bistro that carries a guest's food allergy from the table to the kitchen and back. It has two screens: a **server tablet** and a **kitchen display**. Both use mock dish data and share state between two tabs of one browser, with no backend.
 
-We built it with [GitHub Spec Kit](https://github.github.io/spec-kit/): goal model → spec → plan → tasks → implementation. Then we evaluated Prototype V1 and revised the spec for V2.
+We built it with [GitHub Spec Kit](https://github.github.io/spec-kit/): goal model → spec → plan → tasks → implementation. Then we evaluated Prototype V1 and revised the spec for V2. In Assignment 4 we implemented one change request three ways (living spec, accumulated changes, discarded spec) and selected the living-spec branch as V3.
 
 ## Deliverables
 
@@ -13,11 +13,23 @@ We built it with [GitHub Spec Kit](https://github.github.io/spec-kit/): goal mod
 | 3 | Prototype V1 URL | https://17626-sdd-v1.vercel.app/ |
 | 4 | Prototype V2 URL | https://17626-sdd-v2.vercel.app/ |
 | 5 | Requirements Analysis and Learning Log | [`docs/learning-log.md`](docs/learning-log.md) |
+| 6 | GitHub Version 3 (living-spec branch, A4-CR-1) | [`v3`](https://github.com/thdxg/17626-sdd/tree/v3) |
+| 7 | Prototype V3 URL | https://17626-sdd-v3.vercel.app/ |
+| 8 | Assignment 4 analysis, evidence and learning log | [`docs/a4/`](docs/a4/) |
 
 Supporting documents for deliverable 5:
 - [`docs/goal-model.md`](docs/goal-model.md): team goal model, sprint scope, goal relationships, and conflict decisions
 - [`docs/traceability.md`](docs/traceability.md): Requirements Traceability Matrix (interview evidence → goal → REQ → code → status) for V1 and V2
 - [`docs/initial-spec.md`](docs/initial-spec.md): the initial requirements (REQ-01 to REQ-22) before Spec Kit
+
+Assignment 4 documents in [`docs/a4/`](docs/a4/):
+- [`analysis.md`](docs/a4/analysis.md): classification, analysis and ranking of the change requests
+- [`quality-requirement.md`](docs/a4/quality-requirement.md): the selected request (A4-CR-1), its requirement, acceptance criteria and V2 baseline
+- [`regression-checklist.md`](docs/a4/regression-checklist.md): the V2 behaviour each branch must keep
+- Evidence per mode, with session logs: [`evidence-living.md`](docs/a4/evidence-living.md), [`evidence-accumulated.md`](docs/a4/evidence-accumulated.md), [`evidence-discarded.md`](docs/a4/evidence-discarded.md)
+- [`tools/`](docs/a4/tools/): the measurement scripts and screenshots
+
+The three implementation branches stay on GitHub: [`a4-living-kuanwen-c`](https://github.com/thdxg/17626-sdd/tree/a4-living-kuanwen-c) (selected as V3), [`a4-accumulated-ytw-wyt`](https://github.com/thdxg/17626-sdd/tree/a4-accumulated-ytw-wyt) and [`a4-discarded-ethan`](https://github.com/thdxg/17626-sdd/tree/a4-discarded-ethan).
 
 ## Trying the prototype
 
@@ -41,6 +53,16 @@ We evaluated V1 against every acceptance scenario ([`docs/traceability.md`](docs
 
 The goal model was updated to match (G-25, G-30, G-32, new G-89; see [`docs/goal-model.md`](docs/goal-model.md)). Compare the two versions: [`v1...v2`](https://github.com/thdxg/17626-sdd/compare/v1...v2). What we learned from these changes is in the learning log, [Section 3](docs/learning-log.md#3-revisions-and-learning).
 
+## What changed from V2 to V3
+
+A4-CR-1 (Antoine): at the station, cooks could not read the allergen from 2 m, and some status words looked alike. On the living-spec branch the spec was revised first ([Clarifications, Session 2026-12-02](specs/001-allergy-order-round-trip/spec.md#session-2026-12-02-a4-cr-1-living-spec)), then the plan and tasks, then the code.
+
+| REQ | V2 | V3 |
+|---|---|---|
+| REQ-23 (new, MUST) | The allergen and the status word were 16 px (7.6 arcmin from 2 m), and a signed-off item still read "Confirmed" | The allergen and the status word are 42 px (20.1 arcmin from 2 m). Each of the five statuses has its own glyph and border, so no two look alike without colour, and a signed-off item reads "Signed off" on the kitchen display. The tablet is unchanged |
+
+New soft goal G-90, success criteria SC-009 to SC-011, assumptions A-11 to A-14 and conflict C-13 are in the spec. Compare the two versions: [`v2...v3`](https://github.com/thdxg/17626-sdd/compare/v2...v3).
+
 ## Repository structure
 
 ```
@@ -51,7 +73,8 @@ docs/
 ├── goal-model.md                      # Goal model and decisions (diagrams in docs/goal-model/)
 ├── traceability.md                    # Requirements Traceability Matrix
 ├── learning-log.md                    # Requirements analysis and reflection
-└── initial-spec.md                    # Initial requirements
+├── initial-spec.md                    # Initial requirements
+└── a4/                                # Assignment 4: analysis, requirement, evidence, session logs, tools
 README.md
 ```
 
