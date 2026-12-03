@@ -47,6 +47,9 @@ Expected: every test passes. Test names start with the REQ IDs they cover, so
 | US3 | 4 | REQ-09 | `actions.test.ts`, `us3.kitchen.test.tsx` | unit + RTL |
 | US3 | 8 | REQ-06 (V2) | `kitchen.test.ts` (`kitchenItemText`), `us3.kitchen.test.tsx` | unit + RTL |
 | US3 | 9 | REQ-08 (V2) | `kitchen.test.ts` (`sortTickets`), `us3.kitchen.test.tsx` | unit + RTL |
+| US3 | 10 + boundary 33/34/42 px | REQ-23 (A4) | `readability.test.ts` (`visualAngleArcmin`), `us3.readability.test.tsx` (sizes) | unit + RTL |
+| US3 | 11, 14 | REQ-23 (A4) | `kitchen.test.ts` (`STATUS_SIGN`, `kitchenDisplayStatus`), `us3.readability.test.tsx`, `us4.review.test.tsx` | unit + RTL |
+| US3 | 12, 13, 15 | REQ-23 (A4) | manual §3 **A4** (grayscale, read-aloud, contrast, fit); red only on the alarm in `us3.readability.test.tsx` | manual + RTL |
 | US3 | 5, 6 + boundary 59/60/61 s | REQ-21 (SHOULD) | `us3.should.test.tsx` (fake timers) | RTL |
 | US3 | 7 | REQ-22 (SHOULD) | `us3.should.test.tsx` | RTL |
 | US4 | 1, 2, 3 | REQ-10 | `kitchen.test.ts` (`offeredActions`), `actions.test.ts` | unit |
@@ -98,6 +101,30 @@ npm run dev         # open the printed URL
    "OK to serve" (SC-008).
 9. At every step, check that no screen shows "safe" or "allergen-free" (SC-002).
 10. "Reset demo data" in either tab: both tabs go back to the seed.
+
+### A4: readable from the station (REQ-23, SC-009, SC-010, SC-011)
+
+Set-up (A-11): Chrome at 100 % zoom, window 1920 × 1080, on the 24-inch kitchen screen.
+
+1. "Reset demo data". Tab A server, tab B station lead. Send the order from step 3 (salad, steak
+   frites, daily special for seat 3) and more allergy orders for seat 3, then use tab B (station
+   lead, then expediter) until there is one allergy item in each status: Sent, Acknowledged,
+   Confirmed, Cannot confirm, Signed off.
+2. **Size (SC-009)**: in DevTools, read the computed `font-size` of every `.allergen-line` and
+   every `.status-badge`. Take the smallest of each and turn it into arcmin with
+   `visualAngleArcmin({ cssPx, pxPerMm: 3.6, distanceM: 2 })`. Pass: ≥ 16 (minimum, 34 px);
+   target ≥ 20 (42 px).
+3. **Contrast and fit (SC-009)**: DevTools contrast for every kitchen text ≥ 4.5:1. The ticket
+   with the three dishes fits in the window without scrolling. Each item still shows allergen,
+   severity, traces and seat as text, and the unacknowledged ticket is still on top.
+4. **Statuses (SC-010)**: take a screenshot, turn it to grayscale, and check that all five
+   statuses can be told apart. Red appears only on "ALLERGY – NOT ACKNOWLEDGED". One sound plays
+   per new allergy ticket. Each status still reaches tab A within 5 s.
+5. **Read aloud from the station (SC-011)**: a teammate who has not seen the screen stands 2 m
+   from it (A-12) and reads aloud the allergen and the status of the 5 items, without walking
+   closer or touching it. Then again at 50 % brightness with Night Shift set warm (A-13). Count
+   misreads and time each read. Pass: 0 allergen misreads and ≤ 1 status misread in 10 reads
+   (target 0).
 
 ## 4. Deployment check (Vercel, static)
 

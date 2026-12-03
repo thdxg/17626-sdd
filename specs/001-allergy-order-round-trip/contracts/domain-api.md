@@ -37,6 +37,23 @@ export function dishLabels(
 
 /** Text lines for one allergy item on the kitchen display. */
 export function kitchenItemText(item: OrderItem, dish: DishRecord): string[];      // REQ-06, REQ-07, REQ-20
+
+// A4-CR-1 (REQ-23). LABEL also has signedOff: "Signed off" (kitchen display only).
+export type KitchenDisplayStatus = KitchenStatus | "Signed off";
+/** The kitchen status, or "Signed off" when signOff ≠ null; null for a normal item. */
+export function kitchenDisplayStatus(item: OrderItem): KitchenDisplayStatus | null; // REQ-23, REQ-14
+/** A different glyph and badge style for each of the five statuses. */
+export const STATUS_SIGN: Readonly<Record<KitchenDisplayStatus, { glyph: string; style: string }>>; // REQ-23
+/** kitchenItemText split into the allergen names and the other lines. */
+export function kitchenItemParts(item: OrderItem, dish: DishRecord): { allergens: string[]; details: string[] }; // REQ-23, REQ-06
+```
+
+## `domain/readability.ts` (A4-CR-1)
+
+```ts
+/** Visual angle in arcmin of text cssPx tall, on a screen with pxPerMm, seen from distanceM. */
+export function visualAngleArcmin(a: { cssPx: number; pxPerMm: number; distanceM: number }): number; // REQ-23
+// config.ts: STATION_TEXT_PX = 42, SCREEN_PX_PER_MM = 3.6 (A-11), STATION_DISTANCE_M = 2 (A-12)
 ```
 
 ## `domain/kitchen.ts`

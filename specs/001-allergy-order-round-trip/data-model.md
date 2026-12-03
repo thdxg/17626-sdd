@@ -188,6 +188,27 @@ severity display name, `"Traces: yes"` if any snapshot allergy has `traces: true
 `dish.sharedEquipment` entry, and `"Chef-approved change: <text>"` when `pickedChange ≠ null`
 (V2, REQ-20).
 
+A4-CR-1 (REQ-23): `kitchenItemParts(item, dish)` splits the same text into `allergens` (the
+allergen names) and `details` (everything after them). The kitchen display shows `allergens` on
+its own line at the station text size; `kitchenItemText` is `[...allergens, ...details]`, so the
+words and their order do not change.
+
+### Kitchen display status (REQ-23, A4-CR-1)
+
+The status word on an allergy item on the kitchen display. It is derived, not stored:
+
+| `kitchenStatus` | `signOff` | Kitchen display status |
+|---|---|---|
+| Sent | – | Sent |
+| Acknowledged | – | Acknowledged |
+| Confirmed | null | Confirmed |
+| Confirmed | set | Signed off |
+| Cannot confirm | – | Cannot confirm |
+
+The stored `kitchenStatus` stays "Confirmed" after sign-off, so the tablet rules (REQ-12,
+REQ-13, REQ-15) do not change. `STATUS_SIGN` gives each of the five a different glyph and a
+different badge style (contracts/ui.md §Kitchen display).
+
 ### Clearing items (REQ-22, SHOULD)
 
 There is no "clear" action for allergy items unless `signOff ≠ null`. This is implemented in the
