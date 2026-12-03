@@ -10,6 +10,14 @@
   --alarm: #b3261e;
   --alarm-ink: #ffffff;
   --tag: #eeeeea;
+  /* Kitchen status colours (A4-CR-1). Each text/background pair is at least 7:1. */
+  --status-ack: #1f4f99;
+  --status-ok-ink: #14532d;
+  --status-ok-bg: #dcefe1;
+  --status-warn-ink: #6b3e00;
+  --status-warn-bg: #fff1cc;
+  --status-done-ink: #ffffff;
+  --status-done-bg: #1d1d1b;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--ink);
   background: var(--bg);
@@ -145,8 +153,82 @@ ul { list-style: none; margin: 0; padding: 0; }
 }
 .kitchen-item { padding: 0.5rem 0; border-top: 1px solid var(--line); }
 .item-head { display: flex; justify-content: space-between; gap: 0.5rem; }
-.status { font-weight: 700; }
 .item-lines { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; margin: 0.25rem 0; }
 .record { margin: 0.2rem 0; font-size: 0.85rem; color: var(--muted); }
+
+/*
+ * A4-CR-1: the kitchen display is read from the station, 2 m away. The allergen names and the
+ * status word are 44 px (about 21 arcmin from 2 m on a 24-inch 1080p screen; minimum 16 arcmin
+ * ≈ 34 px). Every status has its own word, glyph and border/fill style, so no two look alike in
+ * grayscale or under warm light (WCAG 1.4.1). Red stays reserved for "ALLERGY – NOT ACKNOWLEDGED".
+ */
+.kitchen .ticket-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 36rem), 1fr)); }
+.kitchen .ticket-head { font-size: 1.25rem; }
+.kitchen .alarm { font-size: 1.5rem; }
+.kitchen .kitchen-item.allergy .dish-name { font-size: 1.5rem; }
+.kitchen .item-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin: 0.2rem 0;
+}
+.kitchen .item-allergens { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.kitchen .allergen {
+  font-size: 2.75rem;
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--ink);
+}
+.kitchen .item-lines { font-size: 1.4rem; color: var(--ink); gap: 0.2rem 1.2rem; }
+.kitchen .record { font-size: 1.1rem; color: var(--ink); }
+
+.status {
+  --status-ink: var(--ink);
+  --status-bg: var(--panel);
+  --status-border: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 700;
+  color: var(--status-ink);
+  background: var(--status-bg);
+  border: 4px solid var(--status-border);
+  border-radius: 8px;
+  padding: 0.05em 0.4em;
+}
+.kitchen .status { font-size: 2.75rem; line-height: 1.15; }
+.status::before { content: '' / ''; }
+/* Sent: dashed outline, empty circle. */
+.status[data-status='Sent'] { border-style: dashed; }
+.status[data-status='Sent']::before { content: '○' / ''; }
+/* Acknowledged: solid outline, half circle. */
+.status[data-status='Acknowledged'] { --status-border: var(--status-ack); }
+.status[data-status='Acknowledged']::before { content: '◐' / ''; }
+/* Confirmed: solid outline on a light fill, one tick. */
+.status[data-status='Confirmed'] {
+  --status-ink: var(--status-ok-ink);
+  --status-bg: var(--status-ok-bg);
+  --status-border: var(--status-ok-ink);
+}
+.status[data-status='Confirmed']::before { content: '✓' / ''; }
+/* Cannot confirm: thick double outline, cross, italic. */
+.status[data-status='Cannot confirm'] {
+  --status-ink: var(--status-warn-ink);
+  --status-bg: var(--status-warn-bg);
+  --status-border: var(--status-warn-ink);
+  border-style: double;
+  border-width: 8px;
+  font-style: italic;
+}
+.status[data-status='Cannot confirm']::before { content: '✕' / ''; font-style: normal; }
+/* Signed off: solid dark fill with light text, double tick. */
+.status[data-status='Signed off'] {
+  --status-ink: var(--status-done-ink);
+  --status-bg: var(--status-done-bg);
+  --status-border: var(--status-done-bg);
+}
+.status[data-status='Signed off']::before { content: '✓✓' / ''; letter-spacing: -0.2em; }
 .actions { margin-top: 0.3rem; }
 .cannot-confirm-form { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.4rem; }
