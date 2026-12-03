@@ -123,6 +123,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .changes { width: 100%; font-size: 0.85rem; }
 
 .ticket-list { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+/* REQ-23 (C-13): kitchen columns wide enough for "✕ Cannot confirm" at the station text size. */
+.kitchen .ticket-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); }
 .ticket {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -145,7 +147,30 @@ ul { list-style: none; margin: 0; padding: 0; }
 }
 .kitchen-item { padding: 0.5rem 0; border-top: 1px solid var(--line); }
 .item-head { display: flex; justify-content: space-between; gap: 0.5rem; }
-.status { font-weight: 700; }
+/*
+ * REQ-23 (A4-CR-1): the status word and the allergen line are readable from the station.
+ * Their font size is set inline from STATION_TEXT_PX (config.ts). Ink on panel only (about 16:1,
+ * WCAG 1.4.3); never --alarm, which stays for "ALLERGY – NOT ACKNOWLEDGED" (C-13).
+ * Each status has its own glyph (labels.ts STATUS_SIGN) and its own border or fill below, so no
+ * two statuses look alike without colour (WCAG 1.4.1).
+ */
+.status-badge {
+  display: inline-block;
+  margin: 0.15em 0;
+  padding: 0.02em 0.25em;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  background: var(--panel);
+  border-radius: 0.12em;
+}
+.status-glyph { display: inline-block; min-width: 1em; text-align: center; }
+.status-badge[data-status-style='dashed'] { border: 3px dashed var(--ink); }
+.status-badge[data-status-style='thin'] { border: 2px solid var(--ink); }
+.status-badge[data-status-style='thick'] { border: 7px solid var(--ink); }
+.status-badge[data-status-style='double'] { border: 9px double var(--ink); }
+.status-badge[data-status-style='filled'] { border: 3px solid var(--ink); background: var(--ink); color: var(--panel); }
+.allergen-line { margin: 0.05em 0; font-weight: 700; line-height: 1.1; color: var(--ink); }
 .item-lines { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; margin: 0.25rem 0; }
 .record { margin: 0.2rem 0; font-size: 0.85rem; color: var(--muted); }
 .actions { margin-top: 0.3rem; }

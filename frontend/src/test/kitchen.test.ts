@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dishById } from '../data/dishes'
 import { listsSnapshotAllergen, offeredActions, sortTickets } from '../domain/kitchen'
-import { kitchenItemText } from '../domain/labels'
+import { LABEL, STATUS_SIGN, kitchenDisplayStatus, kitchenItemParts, kitchenItemText } from '../domain/labels'
 import type { DishRecord, KitchenStatus, OrderItem, Ticket } from '../domain/types'
 import { seed, withAllergy, withSentAllergyTicket } from './fixtures'
 
@@ -313,5 +313,48 @@ describe('offeredActions — dish lists the seat\'s allergen (V2, REQ-10)', () =
     const { item, ticket } = ackedItem('walnut-salad', withAllergy(seed(), 'T12', 3, { allergens: ['milk'] }))
     expect(listsSnapshotAllergen(item, dish('walnut-salad'))).toBe(false)
     expect(offeredActions(item, ticket, dish('walnut-salad'), 'station lead')).toContain('confirm')
+  })
+})
+
+describe('A4-CR-1: kitchen display status and status signs (REQ-23)', () => {
+  const fixtureItem = (kitchenStatus: KitchenStatus, signOff = false) =>
+    withSentAllergyTicket(withAllergy(seed(), 'T12', 3), {
+      tableId: 'T12',
+      items: [{ seat: 3, dishId: 'steak-frites', kitchenStatus, signOff }],
+    }).items[0]
+
+  it.each([
+    ['Sent', false, 'Sent'],
+    ['Acknowledged', false, 'Acknowledged'],
+    ['Confirmed', false, 'Confirmed'],
+    ['Cannot confirm', false, 'Cannot confirm'],
+    ['Confirmed', true, 'Signed off'],
+  ] as const)('REQ-23 REQ-14: kitchen status %s (signed off: %s) is shown as "%s" (US3 scenario 14)', (status, signedOff, shown) => {
+    expect(kitchenDisplayStatus(fixtureItem(status, signedOff))).toBe(shown)
+  })
+
+  it('REQ-23: each of the five statuses has its own glyph and its own badge style (0 of 10 pairs alike, US3 scenario 11)', () => {
+    const statuses = ['Sent', 'Acknowledged', 'Confirmed', 'Cannot confirm', 'Signed off'] as const
+    expect(Object.keys(STATUS_SIGN).sort()).toEqual([...statuses].sort())
+    let alike = 0
+    for (let i = 0; i < statuses.length; i++)
+      for (let j = i + 1; j < statuses.length; j++) {
+        const a = STATUS_SIGN[statuses[i]]
+        const b = STATUS_SIGN[statuses[j]]
+        if (a.glyph === b.glyph || a.style === b.style) alike++
+      }
+    expect(alike).toBe(0)
+    expect(LABEL.signedOff).toBe('Signed off')
+  })
+
+  it('REQ-23 REQ-06: kitchenItemParts splits the allergen names out without changing kitchenItemText', () => {
+    let s = withAllergy(seed(), 'T12', 3, { allergens: ['tree-nuts', 'milk'], severity: 'severe' })
+    s = withAllergy(s, 'T12', 3, { allergens: ['sesame'], severity: 'intolerance' })
+    for (const id of ['walnut-salad', 'fish-chips', 'steak-frites']) {
+      const { item } = sentItem(id, s)
+      const parts = kitchenItemParts(item, dish(id))
+      expect(parts.allergens).toEqual(['Tree nuts', 'Milk', 'Sesame'])
+      expect([...parts.allergens, ...parts.details]).toEqual(kitchenItemText(item, dish(id)))
+    }
   })
 })

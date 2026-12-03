@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { DISHES } from '../data/dishes'
 import type { AppState, KitchenStatus, Severity } from '../domain/types'
 import { renderApp } from './renderApp'
-import { seed, withAllergy, withDraftItem, withSentAllergyTicket } from './fixtures'
+import { seed, withAllergy, withDraftItem, withFiveStatusTickets, withSentAllergyTicket } from './fixtures'
 import type { FixtureItem } from './fixtures'
 import { ticketCards } from './dom'
 
@@ -88,6 +88,20 @@ describe('SC-002: no "safe" or "allergen-free" on any screen', () => {
       assertNoSafeWording(`expediter ${ks.name}`)
     })
   }
+
+  it('REQ-05 REQ-23: one allergy item in each of the five kitchen display statuses — tablet, station lead, expediter', async () => {
+    const state = withFiveStatusTickets()
+    const tablet = renderApp({ path: '/server', role: 'server', state })
+    await tablet.user.click(tablet.screen.getByRole('button', { name: 'Table 12' }))
+    await tablet.user.click(tablet.screen.getByRole('button', { name: 'Seat 3' }))
+    assertNoSafeWording('tablet five statuses')
+    cleanup()
+    for (const role of ['station lead', 'expediter'] as const) {
+      renderApp({ path: '/kitchen', role, state })
+      assertNoSafeWording(`${role} five statuses`)
+      cleanup()
+    }
+  })
 
   it('REQ-05: a preference-only seat sent as a normal ticket — tablet and kitchen', async () => {
     const state = sentState({}, 'preference')

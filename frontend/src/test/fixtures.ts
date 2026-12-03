@@ -118,3 +118,35 @@ export function withSentAllergyTicket(
     items,
   }
 }
+
+/**
+ * A4-CR-1 (REQ-23): one allergy item in each of the five kitchen display statuses for the
+ * tree-nut seat 3 of table 12. "Sent" is on its own unacknowledged ticket; the other four are on
+ * one acknowledged ticket.
+ */
+export const FIVE_STATUS_DISHES = {
+  Sent: 'risotto',
+  Acknowledged: 'fish-chips',
+  Confirmed: 'steak-frites',
+  'Cannot confirm': 'daily-special',
+  'Signed off': 'roast-chicken',
+} as const
+
+export function withFiveStatusTickets(state: AppState = withAllergy(seed(), 'T12', 3)): AppState {
+  const d = FIVE_STATUS_DISHES
+  const a = withSentAllergyTicket(state, {
+    tableId: 'T12',
+    items: [
+      { seat: 3, dishId: d.Acknowledged, kitchenStatus: 'Acknowledged' },
+      { seat: 3, dishId: d.Confirmed, kitchenStatus: 'Confirmed' },
+      { seat: 3, dishId: d['Cannot confirm'], kitchenStatus: 'Cannot confirm' },
+      { seat: 3, dishId: d['Signed off'], kitchenStatus: 'Confirmed', signOff: true },
+    ],
+  }).state
+  return withSentAllergyTicket(a, {
+    tableId: 'T12',
+    sentAt: '2026-11-16T12:05:00.000Z',
+    acknowledged: false,
+    items: [{ seat: 3, dishId: d.Sent }],
+  }).state
+}

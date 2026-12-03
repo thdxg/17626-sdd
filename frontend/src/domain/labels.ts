@@ -1,6 +1,6 @@
 // The closed set of status text (contracts/ui.md §Allowed status text, Constitution I).
 // Every status string that reaches a screen comes from here.
-import type { AllergenId, Allergy, DishRecord, Equipment, OrderItem } from './types'
+import type { AllergenId, Allergy, DishRecord, Equipment, KitchenStatus, OrderItem } from './types'
 import { SEVERITY_DISPLAY } from './types'
 import { allergenName } from '../data/allergens'
 
@@ -15,7 +15,34 @@ export const LABEL = {
   kitchenSent: 'Kitchen: Sent',
   kitchenAcknowledged: 'Kitchen: Acknowledged',
   reasonPrefix: 'Reason: ',
+  /** REQ-23 (A4-CR-1): kitchen display only; the tablet still shows "OK to serve" (REQ-15). */
+  signedOff: 'Signed off',
 } as const
+
+/** The status word on an allergy item on the kitchen display (spec glossary, REQ-23). */
+export type KitchenDisplayStatus = KitchenStatus | typeof LABEL.signedOff
+
+/**
+ * REQ-23, REQ-14: the kitchen status, or "Signed off" once the expediter signed the item off
+ * (sign-off needs "Confirmed"). The stored kitchenStatus is unchanged, so the tablet is too.
+ */
+export function kitchenDisplayStatus(item: OrderItem): KitchenDisplayStatus | null {
+  if (item.kitchenStatus === null) return null
+  if (item.kitchenStatus === 'Confirmed' && item.signOff !== null) return LABEL.signedOff
+  return item.kitchenStatus
+}
+
+/**
+ * REQ-23: a sign that is not colour for each kitchen display status — its own glyph and its own
+ * badge border/fill style (index.css), so no two statuses look alike, even in grayscale.
+ */
+export const STATUS_SIGN: Readonly<Record<KitchenDisplayStatus, { glyph: string; style: string }>> = {
+  Sent: { glyph: '→', style: 'dashed' },
+  Acknowledged: { glyph: '○', style: 'thin' },
+  Confirmed: { glyph: '✓', style: 'thick' },
+  'Cannot confirm': { glyph: '✕', style: 'double' },
+  'Signed off': { glyph: '✓✓', style: 'filled' },
+}
 
 /** REQ-04 */
 export function containsLabel(allergen: AllergenId): `Contains ${string}` {
@@ -57,18 +84,26 @@ export function crossContactLabel(eq: Equipment): `Cross-contact: ${string}` {
  * cross-contact, and the picked change last. REQ-06, REQ-07, REQ-20
  */
 export function kitchenItemText(item: OrderItem, dish: DishRecord): string[] {
+  const { allergens, details } = kitchenItemParts(item, dish)
+  return [...allergens, ...details]
+}
+
+/**
+ * The same text as kitchenItemText, split so the kitchen display can show the allergen names on
+ * their own line at the station text size (REQ-23) and the rest as before. REQ-06, REQ-07, REQ-20
+ */
+export function kitchenItemParts(item: OrderItem, dish: DishRecord): { allergens: string[]; details: string[] } {
   const snapshot = item.allergySnapshot ?? []
   const allergens = [...new Set(snapshot.flatMap((a) => a.allergens))].map(allergenName)
   const severities = [...new Set(snapshot.map((a) => a.severity))].map((s) => SEVERITY_DISPLAY[s])
-  const lines = [
-    ...allergens,
+  const details = [
     ...severities,
     tracesLabel(snapshot.some((a) => a.traces)),
     `seat ${item.seatNumber}`,
     ...dish.sharedEquipment.map(crossContactLabel),
   ]
-  if (item.pickedChange !== null) lines.push(changeLabel(item.pickedChange))
-  return lines
+  if (item.pickedChange !== null) details.push(changeLabel(item.pickedChange))
+  return { allergens, details }
 }
 
 /**

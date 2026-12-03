@@ -1,6 +1,6 @@
 # Implementation Plan: Allergy Order Round Trip
 
-**Branch**: `plan-and-tasks` (V1), `v2-plan` (V2) (feature dir `001-allergy-order-round-trip`) | **Date**: 2026-11-16, V2 update 2026-11-17 | **Spec**: [spec.md](./spec.md)
+**Branch**: `plan-and-tasks` (V1), `v2-plan` (V2), `a4-living-kuanwen-c` (A4-CR-1) (feature dir `001-allergy-order-round-trip`) | **Date**: 2026-11-16, V2 update 2026-11-17, A4-CR-1 update 2026-12-02 | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `specs/001-allergy-order-round-trip/spec.md`
 
@@ -38,6 +38,27 @@ holds a V1 document reseeds (R-14). The V2 tasks are Phase 11 of tasks.md. All V
 except V1 tests that expected the old REQ-08 order or REQ-20 as text only; those are updated to
 the V2 wording.
 
+## A4-CR-1 update (2026-12-02): kitchen allergy details readable from the station
+
+The spec added REQ-23 [MUST] (G-90) for A4-CR-1 (spec.md §Clarifications, Session 2026-12-02;
+SC-009 to SC-011; A-11 to A-14; C-13). The stack, structure, store and stored document do not
+change: no new field, no `schemaVersion` bump, no new dependency. All changes are on the kitchen
+display; the server tablet does not change (SC-011 boundary, REQ-12, REQ-15).
+
+| Spec item | Design change | Where |
+|---|---|---|
+| REQ-23 sentence 1, SC-009: allergen name and status word ≥ 16 arcmin from 2 m (min 34 px, target 42 px) | The allergen names get their own line (`.allergen-line`) above the other item lines, and the status word gets its own row (`.status-badge`) under the dish name. Both use `STATION_TEXT_PX = 42` (the 20 arcmin target, so there is room above the 34 px minimum). Only these two grow (C-13); dish name, other lines, records and buttons keep their size. | `config.ts`, `domain/labels.ts` `kitchenItemParts`, `views/kitchen/AllergyItemRow.tsx`, `index.css` |
+| REQ-23 sentence 1, A-11, A-12, A-14: the size is a visual angle | Pure `visualAngleArcmin({ cssPx, pxPerMm, distanceM })` with `SCREEN_PX_PER_MM = 3.6` and `STATION_DISTANCE_M = 2` in `config.ts`, so the spec's boundary examples (33 → 15.8 fails, 34 → 16.2 passes, 42 → 20.1 target) are unit tests and `STATION_TEXT_PX` is checked against the minimum. | `domain/readability.ts`, `config.ts` |
+| Glossary "Kitchen display status": a signed-off item shows "Signed off" | `kitchenDisplayStatus(item)` returns "Signed off" when `signOff !== null` (which needs `kitchenStatus === "Confirmed"`, REQ-14), else `kitchenStatus`. `LABEL.signedOff = "Signed off"`. The stored `kitchenStatus` stays "Confirmed", so the tablet logic (REQ-12, REQ-13, REQ-15) is untouched. | `domain/labels.ts`, `AllergyItemRow.tsx` |
+| REQ-23 sentence 2, SC-010: each status has its own word and a sign that is not colour; 0 of 10 pairs alike; tellable in grayscale | `STATUS_SIGN` maps each of the five kitchen display statuses to a glyph and a badge style, all in ink colour (no new colours): Sent `→` dashed outline; Acknowledged `○` thin solid outline; Confirmed `✓` thick solid outline; Cannot confirm `✕` double outline; Signed off `✓✓` filled (ink background, white text). Glyph and border both differ for every pair, so the pair most at risk (Confirmed vs. Signed off) differs in glyph, border and fill. The glyph is a separate `aria-hidden` span, so the `kitchen-status` text stays exactly the status word. | `domain/labels.ts`, `AllergyItemRow.tsx`, `index.css` |
+| C-13, SC-009/SC-010 boundaries: red only for "ALLERGY – NOT ACKNOWLEDGED", contrast ≥ 4.5:1, no new sound, three-dish ticket fits without scrolling | Status badges never use `--alarm`. Station text uses `--ink` on `--panel` (about 16:1), never `--muted`. No change to `beep.ts`, the flash, or `sortTickets`. Ticket columns widen so "✕ Cannot confirm" at 42 px fits on one row; station text uses a tight line height. Fit and contrast are checked in Chrome (layout is not measurable in jsdom). | `index.css`, manual check |
+
+Words stay the same: the allergen line uses the same allergen names as `kitchenItemText`
+(REQ-06), and `kitchenItemText` keeps returning the same list, built from `kitchenItemParts`, so
+the REQ-06/REQ-07 tests do not change. One V1 test changes: after sign-off the kitchen status
+word is now "Signed off", not "Confirmed" (US3 scenario 14). The A4 tasks are Phase 12 of
+tasks.md.
+
 ## Technical Context
 
 **Language/Version**: TypeScript ~7.0 (already in `frontend/package.json`), ES2023 target, JSX via `react-jsx`
@@ -53,6 +74,8 @@ the V2 wording.
 **Project Type**: Static single-page web app (frontend only).
 
 **Performance Goals**: Kitchen status change visible on the tablet within 5 s (REQ-12, SC-004); expected to be well under 1 s because updates are event-driven. One allergen recorded in ≤ 4 taps and ≤ 10 s (REQ-17, SC-001).
+
+**Readability (A4-CR-1)**: Allergen name and kitchen display status ≥ 16 arcmin from 2 m on the A-11 screen (≥ 34 px; built at 42 px = 20 arcmin), five statuses distinct without colour (REQ-23, SC-009, SC-010).
 
 **Constraints**: No "safe" / "allergen-free" text on any screen (REQ-05, Constitution I); mock data only, no login, no external calls (Constitution IV); MUST requirements before any SHOULD (Constitution IV, SC-007); every task names REQ IDs (Constitution II).
 
@@ -78,6 +101,14 @@ the closed set in contracts/ui.md and covered by the SC-002 sweep (I). Every Pha
 REQ-06, REQ-08, REQ-10 or REQ-20 (II). The plan changed only after the spec (III). No new
 dependency or service (IV). Every new acceptance scenario (US2 9, US3 8–9, US4 8, SC-008) maps to
 a test (V, quickstart.md §2).
+
+**A4-CR-1 re-check (2026-12-02)**: PASS. The change adds no wording that claims a dish is safe;
+"Signed off" and the glyphs join the closed text set and the SC-002 sweep, and the tablet's
+"Confirmed" / "OK to serve" logic is untouched (I). Every Phase 12 task names REQ-23 and any other
+REQ it touches (II). The spec changed first, then this plan (III). No new dependency, service or
+stored field; red stays reserved for the alarm (IV, C-13). The REQ-23 boundary examples and US3
+scenarios 10, 11 and 14 are unit/RTL tests; scenarios 12, 13 and 15 (grayscale, read-aloud,
+contrast and fit) are manual checks in Chrome with written steps (V).
 
 ## Project Structure
 
@@ -113,7 +144,9 @@ frontend/
     │   ├── allergens.ts         # Fixed allergen list (REQ-01)
     │   ├── dishes.ts            # ~8 mock dish records (A-1, A-2)
     │   └── seed.ts              # Tables, seats, seeded normal tickets
+    ├── config.ts                # ESCALATION_MS (REQ-21); STATION_TEXT_PX, SCREEN_PX_PER_MM, STATION_DISTANCE_M (REQ-23)
     ├── domain/
+    │   ├── readability.ts       # visualAngleArcmin (REQ-23, A4-CR-1)
     │   ├── types.ts             # Entities from data-model.md
     │   ├── allergyOrder.ts      # REQ-03, REQ-18
     │   ├── labels.ts            # REQ-04, REQ-05, REQ-16; tablet status REQ-12/13/15
@@ -148,6 +181,10 @@ without rendering, and views stay thin. Tests live next to the code under `src/t
 6. **SHOULD** (only after 5): REQ-18, REQ-19, REQ-20, REQ-21, REQ-22.
 7. **V2** (after the V1 tag): schema bump → tests for REQ-06, REQ-08, REQ-10, REQ-20 → domain
    changes → tablet change picker → V2 gate → manual walkthrough and deploy.
+8. **A4-CR-1** (after V2): tests for REQ-23 (visual angle, display status, five distinct status
+   signs, sizes) → domain (`readability.ts`, `kitchenDisplayStatus`, `STATUS_SIGN`,
+   `kitchenItemParts`) → kitchen view and CSS → update design docs → A4 gate → manual Chrome
+   checks (sizes, contrast, fit, grayscale) → read-aloud check from the station.
 
 ## Complexity Tracking
 
