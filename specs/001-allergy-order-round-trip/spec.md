@@ -318,7 +318,7 @@ Scenario Outline: Allergen and status are large enough from the station (REQ-23)
     | size | angle | result                    |
     | 33   | 15.8  | fails                     |
     | 34   | 16.2  | passes (minimum)          |
-    | 42   | 20.0  | passes (target)           |
+    | 42   | 20.1  | passes (target)           |
 ```
 
 ---
