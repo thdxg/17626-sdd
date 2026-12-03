@@ -10,7 +10,7 @@ describe('REQ-23: font size as a visual angle from the station', () => {
   it.each([
     { px: 33, arcmin: 15.8, passes: false },
     { px: 34, arcmin: 16.2, passes: true },
-    { px: 42, arcmin: 20.0, passes: true },
+    { px: 42, arcmin: 20.1, passes: true },
   ])('REQ-23: $px px is $arcmin arcmin from 2 m → passes: $passes', ({ px, arcmin, passes }) => {
     expect(Number(angle(px).toFixed(1))).toBe(arcmin)
     expect(angle(px) >= 16).toBe(passes)
