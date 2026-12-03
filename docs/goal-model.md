@@ -119,9 +119,10 @@ The last three conflicts are outside the sprint, but they stay in the model:
 - **C-10:** Antoine wants the server to ask him in person during a rush, but Kayla wants fewer trips to the kitchen.
 - **C-11:** Kayla wants notes kept if the tablet fails, but Sofia does not want her data stored without permission.
 
-Two conflicts came from the Assignment 4 change requests:
+Three conflicts came from the Assignment 4 change requests:
 - **C-13 (V3):** Text readable from the station (G-90) vs. little alert noise (G-86, C-3) and a ticket that fits on the screen. The decision is in Section 8.
-- **C-14 (deferred):** CR-1 (read the screen at a glance) vs. CR-3 (a sign-in at the same screen). CR-1 wins, and CR-3 stays for a later version, so its goals are not in the model yet (`docs/a4/analysis.md`, Step 2).
+- **C-14 (deferred):** CR-1 (read the screen at a glance) vs. CR-3 (a sign-in at the same screen). CR-1 wins, and CR-3 stays for a later version. In the model, C-14 links G-90 to G-4, the softgoal CR-3 serves (`docs/a4/analysis.md`, Step 2).
+- **C-15 (deferred):** CR-3 (a sign-in before each kitchen action) vs. CR-4 (give the reason fast in a rush). Neither is built. If both come later, CR-4 wins, the same as our decision in C-4. In the model, C-15 links G-4 to G-83.
 
 ## 6. What we leave out
 
@@ -158,6 +159,8 @@ In Assignment 4, Antoine said his cooks cannot read the allergy details on the k
 **New soft goal G-90, Maximize[AllergyDetailsReadableFromStation].** It sits under G-2, because a cook who cannot read the allergen starts the plate before checking the ticket, and that is how an allergen reaches a guest. Antoine said it, so it is not yellow. It is made testable as REQ-23 (MUST): the allergen name and the status word are at least 16 arcmin seen from 2 m (target 20 arcmin), and each of the five statuses on the kitchen display has its own word and a sign that is not colour. A signed-off item now reads "Signed off" there instead of "Confirmed". The 16 and 20 arcmin come from ANSI/HFES 100 (spec assumption A-14).
 
 **New conflict C-13, G-90 vs. G-86.** Bigger, more distinct text could make the kitchen noisier, and bigger tickets push other tickets down. We kept G-86 and C-3 as they were: red stays only for "ALLERGY – NOT ACKNOWLEDGED", no new sound or flashing is added, and an allergy ticket with three dishes still fits on the screen. Only the allergen and the status grow; the dish name and the other details do not have to. The cost is that fewer tickets fit, so cooks scroll more for normal tickets (G-83).
+
+**New obstacle O-8, AllergyDetailsUnreadableFromStation.** The cook at the station can't read the allergy details, so G-30 (the allergen is named plainly on the ticket item) fails right when it matters. G-90 resolves it, and REQ-23 reduces it. The details of O-8 are in `docs/a4/analysis.md` and `docs/a4/quality-requirement.md` (section 4.4).
 
 The diagrams above and in the appendix were drawn before V3, so they do not show G-90 or C-13 yet. Both are in `goal_model_team.py`.
 
