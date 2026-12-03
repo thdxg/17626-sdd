@@ -63,6 +63,26 @@ Sending a dish that shows "Contains <allergen>" is allowed, with no block or war
   - "Cannot confirm": station lead, status Acknowledged. Opens an inline "Reason" field (required)
     and a "Save" button (REQ-11)
   - "Sign off": expediter, status Confirmed, not signed off (REQ-14)
+- **Readable from the station (A4-CR-1, REQ-23)**: under the dish name, each allergy item shows
+  its **status badge** and then its **allergen line**, both at `STATION_TEXT_PX` (42 px, about
+  20 arcmin from 2 m; minimum 34 px = 16 arcmin, A-11, A-12). The rest of the item keeps its size
+  (C-13).
+  - The status badge shows `kitchenDisplayStatus(item)`: the kitchen status, or "Signed off"
+    once the item is signed off. The `data-testid="kitchen-status"` span holds only that word.
+  - Each status has a sign that is not colour: its own glyph (an `aria-hidden` span before the
+    word) and its own border or fill, all in ink, never red:
+
+    | Status | Glyph | Badge style (`data-status-style`) |
+    |---|---|---|
+    | Sent | → | `dashed`: dashed border |
+    | Acknowledged | ○ | `thin`: thin solid border |
+    | Confirmed | ✓ | `thick`: thick solid border |
+    | Cannot confirm | ✕ | `double`: double border |
+    | Signed off | ✓✓ | `filled`: ink background, light text |
+
+  - The allergen line holds the snapshot's allergen names joined by ", " (the same words as
+    REQ-06). Red stays only on "ALLERGY – NOT ACKNOWLEDGED". Kitchen columns are at least 30rem
+    wide so "✕ Cannot confirm" fits on one row.
 - **Normal item**: dish name and seat only; never the allergy label (REQ-21).
 
 ## Allowed status text (closed set, Constitution I)
@@ -70,12 +90,16 @@ Sending a dish that shows "Contains <allergen>" is allowed, with no block or war
 `Contains <allergen>` · `Not confirmed` · `Cannot confirm` · `Reason: <text>` · `Kitchen: Sent`
 · `Kitchen: Acknowledged` · `Confirmed` · `OK to serve` · `Allergy order` ·
 `ALLERGY – NOT ACKNOWLEDGED` · `Cross-contact: <fryer|base|utensil>` · `Traces: yes` ·
-`Traces: no` · `Chef-approved change: <text from the dish record>` (V2)
+`Traces: no` · `Chef-approved change: <text from the dish record>` (V2) · `Signed off` (kitchen
+display only, A4-CR-1) · the status glyphs `→` `○` `✓` `✕` `✓✓` (kitchen display only, hidden from
+screen readers, A4-CR-1)
 
 No screen, in any state, shows text that matches `/safe|allergen[\s-]*free/i`
 (REQ-05, SC-002, R-13).
 
 ## Accessibility notes
 
-Status is always shown as text, never only as color (REQ-06 says "as text"). Chips are
+Status is always shown as text, never only as color (REQ-06 says "as text"). On the kitchen
+display each status also has its own glyph and border or fill, so the five statuses can be told
+apart in grayscale (REQ-23, WCAG 1.4.1); kitchen text stays at least 4.5:1 (WCAG 1.4.3). Chips are
 `<button aria-pressed>`, so the RTL tap count uses `getByRole('button', { name })`.

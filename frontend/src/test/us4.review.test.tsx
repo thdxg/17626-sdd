@@ -53,6 +53,8 @@ describe('US4 review and sign-off on the kitchen display', () => {
     await r.user.click(within(steak()).getByRole('button', { name: 'Sign off' }))
     expect(r.store.getSnapshot().orderItems[items[0].id].signOff).not.toBeNull()
     expect(text(steak())).toContain('Signed off by expediter')
+    // REQ-23 (A4-CR-1): on the kitchen display the status word is now "Signed off", not "Confirmed".
+    expect(status(steak())).toBe('Signed off')
     expect(r.screen.queryByRole('button', { name: 'Sign off' })).toBeNull()
   })
 
