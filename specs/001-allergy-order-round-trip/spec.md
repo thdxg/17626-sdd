@@ -4,10 +4,13 @@
 
 **Created**: 2026-11-16
 
-**Status**: V2
+**Status**: V2 + A4-CR-1 (living spec)
 
 **Input**: User description: "Create the feature spec for "Allergy Order Round Trip" from
 docs/initial-spec.md."
+
+**Change requests applied**: A4-CR-1 (2026-12-02, Antoine, head chef) — allergy details readable
+from the station. Adds REQ-23 (G-90), SC-009 to SC-011, A-11 to A-14 and C-13.
 
 ## Problem
 
@@ -30,6 +33,9 @@ Each requirement has an ID (REQ-xx), a priority, and the goal it comes from in o
   models.
 - **G-3**: Serve an allergy-safe plate when the allergy is known before the order is sent. This
   sprint builds its steps, from recording the allergy to releasing the plate.
+- **G-90** (soft goal, A4-CR-1): Maximize[AllergyDetailsReadableFromStation]. A cook who cannot
+  read the allergen from the station starts the plate before checking the ticket, and that is how
+  an allergen reaches a guest (G-2).
 
 Each requirement below names the goal it comes from (G-xx). The full list of goals is in the team
 goal model.
@@ -47,6 +53,12 @@ goal model.
   yet.
 - **OK to serve**: the expediter signed off the allergy item at the pass.
 - **Kitchen status**: one of Sent, Acknowledged, Confirmed, or Cannot confirm.
+- **Kitchen display status**: the status word shown on an allergy item on the kitchen display. It
+  is the item's kitchen status, or "Signed off" once the expediter has signed the item off
+  (REQ-14). So there are five: Sent, Acknowledged, Confirmed, Cannot confirm, Signed off.
+- **Station**: the cook's working position on the line, 2 m from the kitchen display (A-12).
+- **arcmin**: minute of arc (1/60 of a degree). The size of text as seen from the station is
+  given as the visual angle of its font size (A-11, A-12).
 
 ## Clarifications
 
@@ -88,6 +100,30 @@ goal model.
   it prominent until the expediter acts on it (Antoine L73), and the expediter acts at sign-off,
   so V1 read this too narrowly. REQ-08 has a second sentence now (ID kept), in this spec and in
   `docs/initial-spec.md`. This revisits C-3.
+
+### Session 2026-12-02 (A4-CR-1, living spec)
+
+- Q: Antoine: "From the line, my cooks can't make out the allergy details on the kitchen display.
+  The writing is small and pale, and under the heat lamps the status words and their colours all
+  look alike from the station." What do we change? → A: New soft goal G-90
+  Maximize[AllergyDetailsReadableFromStation], made testable as REQ-23 [MUST]: the allergen name
+  and the kitchen display status of each allergy item are at least 16 arcmin seen from 2 m (about
+  34 px on the assumed screen, A-11), and each of the five kitchen display statuses has its own
+  word and at least one sign that is not colour. It is MUST because Antoine ties it to G-2: a cook
+  who cannot read the allergen starts the plate without checking.
+- Q: WCAG has no criterion for viewing distance. How do we measure "readable from the station"?
+  → A: We use the font size as a visual angle from the station as a proxy (A-11, A-12), with a
+  target of 20 arcmin (about 42 px) and a minimum of 16 arcmin (about 34 px). We also keep WCAG
+  1.4.3 (contrast at least 4.5:1) and 1.4.1 (colour is not the only sign) as boundaries, and add a
+  read-aloud check from 2 m (SC-011).
+- Q: Is "Signed off" a kitchen status? → A: No; the kitchen status (REQ-12, REQ-13) still has four
+  values, and the tablet still shows "OK to serve" (REQ-15). But on the kitchen display a
+  signed-off item now shows the status word "Signed off" instead of "Confirmed", so that Confirmed
+  and Signed off do not look alike (new glossary term "Kitchen display status").
+- Q: Do bigger words and more visible statuses make the kitchen noisier? → A: They must not. Red
+  stays only for "ALLERGY – NOT ACKNOWLEDGED", the sound still plays once per new allergy ticket
+  (REQ-21), and an allergy ticket with three dishes still fits on the screen without scrolling
+  (C-13).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -193,13 +229,20 @@ Kayla sends the order. On the kitchen display, the ticket jumps to the top label
 ACKNOWLEDGED". Each allergy item shows the allergen, severity, traces, and seat number as text, and the
 fried dish shows "Cross-contact: fryer". The station lead taps "Acknowledge".
 
-**Requirements**: REQ-06, REQ-07, REQ-08, REQ-09 (MUST); REQ-21, REQ-22 (SHOULD)
+From the station, 2 m away and under the heat lamps, a cook reads the allergen and the status of
+each allergy item without walking to the screen, and can tell every status apart even without
+colour.
+
+**Requirements**: REQ-06, REQ-07, REQ-08, REQ-09, REQ-23 (MUST); REQ-21, REQ-22 (SHOULD)
 
 **Why this priority**: An allergy that is missed on a busy line defeats G-2 even if it was
-recorded correctly.
+recorded correctly. An allergy that is shown but cannot be read from the station is missed too
+(G-90).
 
 **Independent Test**: Send an allergy order (or load one into the kitchen display) and check the
-ticket's position, labels, and status after "Acknowledge".
+ticket's position, labels, and status after "Acknowledge". For REQ-23, start from the demo data,
+send more allergy orders so there is one allergy item in each kitchen display status, and measure
+the text on the kitchen display (A-11).
 
 **Acceptance Scenarios**:
 
@@ -225,6 +268,26 @@ ticket's position, labels, and status after "Acknowledge".
 9. **Given** an acknowledged allergy ticket has an allergy item that is not signed off and not
    marked "Cannot confirm", **When** newer normal tickets arrive, **Then** the allergy ticket stays
    above all normal tickets. (REQ-08)
+10. **Given** allergy items in each of the five kitchen display statuses are on the kitchen display
+    (A-11), **When** the font size of every allergen name and every status word is measured,
+    **Then** the smallest is at least 16 arcmin seen from 2 m (about 34 px); the target is
+    20 arcmin (about 42 px). (REQ-23)
+11. **Given** the same five allergy items, **When** the style of the five status words is compared
+    pair by pair, **Then** each status has its own word and at least one sign that is not colour,
+    and 0 of the 10 pairs have the same style. (REQ-23)
+12. **Given** a screenshot of the same kitchen display turned to grayscale, **When** a reviewer
+    looks at the five status words, **Then** they can tell all five apart. (REQ-23)
+13. **Given** a teammate who has not seen the screen stands at the station, 2 m from the kitchen
+    display, **When** they read aloud the allergen and the status of 5 allergy items, first at
+    normal brightness and then at 50 % brightness with a warm colour setting (A-13), **Then** they
+    misread no allergen, and at most 1 status in the 10 reads (target: 0 misreads), without
+    walking closer or touching the screen. (REQ-23)
+14. **Given** an allergy item is signed off, **When** it is shown on the kitchen display, **Then**
+    its status word is "Signed off", not "Confirmed". (REQ-23, REQ-14)
+15. **Given** the kitchen text is made larger for REQ-23, **When** an allergy ticket with three
+    dishes is on the kitchen display, **Then** every kitchen text keeps a contrast of at least
+    4.5:1, red is used only for "ALLERGY – NOT ACKNOWLEDGED", and the ticket fits on the screen
+    without scrolling. (REQ-23, C-13)
 
 **Boundary examples (REQ-21, SHOULD, escalation time: 60 seconds, A-4)**:
 
@@ -240,6 +303,22 @@ Scenario Outline: Unacknowledged allergy label starts flashing at 60 seconds (RE
     | 59      | does not flash     |
     | 60      | flashes            |
     | 61      | flashes            |
+```
+
+**Boundary examples (REQ-23, limit: 16 arcmin from 2 m, about 34 px at 3.6 px/mm, A-11)**:
+
+```gherkin
+Scenario Outline: Allergen and status are large enough from the station (REQ-23)
+  Given an allergy item is on the kitchen display
+  When the smallest font size of its allergen name or status word is <size> px
+  And that is <angle> arcmin seen from 2 m
+  Then the kitchen display <result> REQ-23
+
+  Examples:
+    | size | angle | result                    |
+    | 33   | 15.8  | fails                     |
+    | 34   | 16.2  | passes (minimum)          |
+    | 42   | 20.0  | passes (target)           |
 ```
 
 ---
@@ -361,6 +440,13 @@ Scenario Outline: Kitchen status reaches the tablet within 5 seconds (REQ-12)
 - **Status changes faster than the tablet updates** (e.g., Acknowledged then Confirmed within 5
   seconds): the tablet must end on the latest status and must never show "Confirmed" or "OK to
   serve" before they are true (REQ-13, REQ-15).
+- **Long allergen names or several allergens on one item** (REQ-23): the line may wrap, but every
+  part of it stays at least 16 arcmin from the station; it is not shortened or cut off, and the
+  words stay the same as in REQ-06.
+- **Confirmed and Signed off** (REQ-23): both are "good" states, so they are the easiest to mix up
+  from the station. They must differ in word and in at least one sign that is not colour.
+- **Heat lamps and dimmed screen** (REQ-23, A-13): the status must still be told apart without
+  colour, which is why REQ-23 asks for a sign that is not colour.
 - **Role picked by mistake**: there is no real login (A-3), so anyone can pick any role. Per
   A-9, kitchen actions appear only for the role each requirement names (station lead for REQ-09,
   REQ-10, REQ-11; expediter for REQ-14). The prototype does not protect against a wrong role pick.
@@ -379,12 +465,16 @@ Scenario Outline: Kitchen status reaches the tablet within 5 seconds (REQ-12)
   A-1.
 - D-6 (SHOULD): REQ-19 needs REQ-04, REQ-05 and REQ-16. REQ-22 needs REQ-14.
 - D-7 (V2): REQ-20 needs REQ-04. REQ-08 needs REQ-11 and REQ-14, because an acknowledged ticket stays above normal tickets until its allergy items are signed off or marked "Cannot confirm".
+- D-8 (A4-CR-1): REQ-23 needs REQ-06 (the allergen text it enlarges) and the kitchen statuses from
+  REQ-09, REQ-10, REQ-11 and REQ-14 (the status words it styles). It must not break REQ-08 (the
+  ticket stays on top) or REQ-21 (one sound per ticket).
 
 ## Requirements *(mandatory)*
 
 All requirements use the EARS form. "shall" is used for every requirement; the priority tag says
-whether it is built in V1. The IDs, priorities, goal IDs, and wording below are copied unchanged
-from `docs/initial-spec.md`.
+whether it is built in V1. REQ-01 to REQ-22: the IDs, priorities, goal IDs, and wording below are
+copied unchanged from `docs/initial-spec.md` (with the clarifications above). REQ-23 was added by
+change request A4-CR-1.
 
 ### Functional Requirements
 
@@ -412,6 +502,7 @@ from `docs/initial-spec.md`.
 - **REQ-09** [MUST] (G-34): When the station lead taps "Acknowledge" on an allergy ticket, the system shall set the kitchen status of its allergy items to "Acknowledged".
 - **REQ-21** [SHOULD] (G-33): When a new allergy ticket arrives, the system shall play one sound. If the ticket is not acknowledged within 60 seconds, then the system shall make the "ALLERGY – NOT ACKNOWLEDGED" label flash. The system shall not use the allergy label for non-allergy changes.
 - **REQ-22** [SHOULD] (G-53): If an allergy item is not signed off, then the system shall not let any user clear it from the kitchen display.
+- **REQ-23** [MUST] (G-90, A4-CR-1): While an allergy ticket is on the kitchen display, the system shall show the allergen name and the kitchen display status of each allergy item with a font size of at least 16 arcmin seen from 2 m (about 34 px on the assumed 24-inch 1920 × 1080 screen). The system shall show each kitchen display status (Sent, Acknowledged, Confirmed, Cannot confirm, Signed off) with its own word and at least one sign that is not colour, so that no two statuses have the same style.
 
 #### Kitchen display: review and sign-off
 
@@ -438,7 +529,9 @@ from `docs/initial-spec.md`.
   hold one chef-approved change picked by the server (REQ-20).
 - **Allergy ticket**: a sent order as shown on the kitchen display, containing one or more
   allergy items. Has an acknowledged / not acknowledged state.
-- **Kitchen status**: per allergy item; one of Sent, Acknowledged, Confirmed, Cannot confirm.
+- **Kitchen status**: per allergy item; one of Sent, Acknowledged, Confirmed, Cannot confirm. On
+  the kitchen display a signed-off item shows "Signed off" instead (kitchen display status,
+  REQ-23).
 - **Review record**: per allergy item; reviewer role name and time (Confirmed), or reason
   (Cannot confirm).
 - **Sign-off**: per confirmed allergy item; the sign-off and its time. Drives "OK to serve".
@@ -464,6 +557,22 @@ from `docs/initial-spec.md`.
   SHOULD requirement.
 - **SC-008**: No allergy item whose dish lists the seat's allergen shows "Confirmed" or "OK to
   serve" on the tablet. (REQ-10)
+- **SC-009** (A4-CR-1 AC-1): With one allergy item in each kitchen display status on the kitchen
+  display (A-11), the smallest allergen name and the smallest status word are each at least
+  16 arcmin seen from 2 m (minimum, about 34 px); target at least 20 arcmin (about 42 px).
+  Measured automatically from the rendered font sizes. Boundary: REQ-06 text and words unchanged,
+  REQ-08 still holds, every kitchen text keeps a contrast of at least 4.5:1 (WCAG 1.4.3), and an
+  allergy ticket with three dishes fits on the screen without scrolling. (REQ-23)
+- **SC-010** (A4-CR-1 AC-2): Of the 10 pairs of the five kitchen display statuses, 0 have the same
+  style, and all five can be told apart in a grayscale screenshot (WCAG 1.4.1). Target and
+  minimum are the same. Boundary: the status words of REQ-09, REQ-10, REQ-11 and REQ-14 are
+  unchanged, red is used only for "ALLERGY – NOT ACKNOWLEDGED" (C-3, G-86), and one sound still
+  plays per new allergy ticket (REQ-21). (REQ-23)
+- **SC-011** (A4-CR-1 AC-3): A teammate who has not seen the screen reads aloud the allergen and
+  the status of 5 allergy items from 2 m, at normal brightness and again under A-13 (10 reads).
+  Minimum: 0 allergen misreads and at most 1 status misread; target: 0 misreads. Each read is
+  timed. Boundary: the teammate does not walk closer or touch the screen, the server tablet does
+  not change, and the status still reaches it within 5 seconds (REQ-12). (REQ-23)
 
 ## Assumptions
 
@@ -491,6 +600,17 @@ Added while writing this spec (do not change any requirement):
   share state in that browser; there is no server. A "Reset demo data" control restores the mock
   data. (Needed so REQ-12 can be met without external services, Constitution IV.)
 
+Added by A4-CR-1:
+
+- A-11: The kitchen display is a 24-inch 1920 × 1080 screen (about 3.6 px per mm), showing the
+  kitchen tab in Chrome at 100 % zoom in a 1920 × 1080 window. Font sizes are turned into visual
+  angles with this density.
+- A-12: The station is 2 m from the kitchen display. No stakeholder gave a distance.
+- A-13: The heat lamps are copied by setting the screen to 50 % brightness with a warm colour
+  (Night Shift) setting. No stakeholder measured the light at the station.
+- A-14: WCAG has no criterion for viewing distance, so the font size as a visual angle from the
+  station is the proxy for "readable from the station" (16 arcmin minimum, 20 arcmin target).
+
 ## Conflict Decisions
 
 - C-1: The tablet shows "Not confirmed" instead of "safe" (REQ-05, REQ-13).
@@ -511,6 +631,12 @@ Added while writing this spec (do not change any requirement):
   the server picked a chef-approved change (REQ-20). The kitchen sees the picked change, but the
   dish record does not say the change removes the allergen. Safety wins for now; this can be
   relaxed when the dish record says which change removes which allergen.
+
+- C-13 (A4-CR-1): Readable from the station (G-90) vs. little alert noise (G-86, C-3) and a ticket
+  that fits on the screen. We make the allergen and status text larger and give each status a sign
+  that is not colour, but red stays only for "ALLERGY – NOT ACKNOWLEDGED", no new sound or flashing
+  is added, and an allergy ticket with three dishes still fits on the screen without scrolling.
+  Other kitchen text (dish name, records, buttons) is not required to grow.
 
 ## Out of Scope
 
