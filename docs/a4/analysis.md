@@ -123,7 +123,7 @@ From Antoine, head chef: when the station lead can't confirm a dish, typing the 
 
 **Conflicts between requests, and which request takes priority:**
 - **CR-1 vs. CR-3:** CR-1 takes priority. CR-1 wants the cook to read the screen at a glance, but CR-3 adds a sign-in at the same screen. We keep both in the goal model and mark the conflict as C-14. (Renumbered from C-13 in Step 6, because the living-spec branch, now V3, uses C-13 for readable text vs. alert noise and fit.) CR-3 stays for a later version.
-- **CR-3 vs. CR-4:** Neither is built this sprint. If both come later, CR-4 (speed in a rush, G-83) takes priority, the same as our A3 decision in C-4 (one tap to confirm). We mark the conflict as C-14.
+- **CR-3 vs. CR-4:** Neither is built this sprint. If both come later, CR-4 (speed in a rush, G-83) takes priority, the same as our A3 decision in C-4 (one tap to confirm). We mark the conflict as C-15.
 
 **Disagreement that remained:**
 We found that CR-1 could be Minor if we count the pass check (REQ-14) as achieving G-30. But we kept it Major, because the pass check only catches the plate after it is cooked, and the cook still can't read the allergen while cooking.

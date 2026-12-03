@@ -358,6 +358,7 @@ o4 = Obstacle("O-4: ServerAssumesDishSafeWithoutKitchenCheck")         # Y O-8
 o5 = Obstacle("O-5: AllergenRecordOutOfSyncWithPlate")                 # Y O-3
 o6 = Obstacle("O-6: AllergyChangeLostDuringConnectionLoss")            # Y O-4
 o7 = Obstacle("O-7: DishWithSeatAllergenConfirmedByMistake")          # V2, from the V1 evaluation
+o8 = Obstacle("O-8: AllergyDetailsUnreadableFromStation")            # V3, A4-CR-1 (docs/a4/analysis.md)
 
 # =============================================================================
 # CONFLICTS  (see docs/goal-model.md for the decision on each)
@@ -376,6 +377,8 @@ CONFLICTS = {
     "C-11": ConflictLink(g19, g77),    # Kayla keep notes across devices vs Sofia no stored data without consent
     "C-12": ConflictLink(g89, g25),    # V2: never confirm a dish with the allergen vs a chef-approved change could make it safe
     "C-13": ConflictLink(g90, g86),    # V3: larger, more distinct allergy text vs little alert noise (and the ticket still fits)
+    "C-14": ConflictLink(g90, g4),     # A4: CR-1 read the screen at a glance vs CR-3 a sign-in at the same screen (CR-1 wins)
+    "C-15": ConflictLink(g4, g83),     # A4: CR-3 a sign-in before each kitchen action vs CR-4 a fast reason in a rush (CR-4 wins)
 }
 
 LINKS = [
@@ -386,6 +389,7 @@ LINKS = [
     ObstructionLink(g62, o5), ResolutionLink(g65, o5),
     ObstructionLink(g2, o6), ResolutionLink(g59, o6),
     ObstructionLink(g37, o7), ResolutionLink(g89, o7),
+    ObstructionLink(g30, o8), ResolutionLink(g90, o8),
 ] + list(CONFLICTS.values())
 
 # =============================================================================
