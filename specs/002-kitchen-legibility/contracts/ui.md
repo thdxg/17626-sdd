@@ -68,8 +68,8 @@ No status uses red (r ≥ 150, g ≤ 110, b ≤ 110). No status animates.
 
 - An allergy ticket spans the full row of the ticket grid; its items sit side by side in columns
   at least 34 rem wide.
-- The red left edge is shown only on an allergy ticket that is not acknowledged
-  (`.ticket.allergy.unacknowledged`). An acknowledged allergy ticket has the same edge in ink.
+- The red left edge of an allergy ticket is unchanged from 001: every allergy ticket has it,
+  acknowledged or not (`.ticket.allergy`).
 
 ## Allowed status text (closed set): addition
 

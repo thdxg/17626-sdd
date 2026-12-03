@@ -253,15 +253,18 @@ describe('REQ-23 US2: the five statuses look different, not only by colour', () 
     expect(steak).not.toContain(LABEL.signedOff)
   })
 
-  it('REQ-23 REQ-08 (CH-4, B-6): the red edge is on an allergy ticket only while it is not acknowledged', () => {
+  it('REQ-23 REQ-08 (B-6): every allergy ticket keeps the 001 red left edge, before and after "Acknowledge"', () => {
     const { state, sentTicket, ackTicket } = fiveStatuses()
     const r = renderApp({ path: '/kitchen', role: 'station lead', state })
     const card = (id: string) => r.container.querySelector<HTMLElement>(`[data-testid="ticket"][data-ticket="${id}"]`)!
     expect(card(sentTicket.id).textContent).toContain(LABEL.allergyNotAcknowledged)
-    expect(isRed(parseRgb(getComputedStyle(card(sentTicket.id)).borderLeftColor))).toBe(true)
     expect(card(ackTicket.id).textContent).not.toContain(LABEL.allergyNotAcknowledged)
-    expect(isRed(parseRgb(getComputedStyle(card(ackTicket.id)).borderLeftColor))).toBe(false)
-    // Still marked as an allergy ticket: the edge keeps its width.
-    expect(px(getComputedStyle(card(ackTicket.id)).borderLeftWidth)).toBeGreaterThanOrEqual(6)
+    for (const id of [sentTicket.id, ackTicket.id]) {
+      const cs = getComputedStyle(card(id))
+      expect(isRed(parseRgb(cs.borderLeftColor)), id).toBe(true)
+      expect(px(cs.borderLeftWidth), id).toBe(6)
+    }
+    // A normal ticket still has no red edge.
+    expect(isRed(parseRgb(getComputedStyle(card('seed-ticket-1')).borderLeftColor))).toBe(false)
   })
 })

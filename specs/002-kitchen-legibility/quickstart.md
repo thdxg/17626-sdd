@@ -17,7 +17,7 @@ npm run build
 | Spec item | Test file (`frontend/src/test/`) | What it checks |
 |---|---|---|
 | US2 scenarios 3, 4; data-model rules | `req23.display-status.test.ts` | `kitchenDisplayStatus` for each status and a normal item; `kitchenItemParts` order equals `kitchenItemText` |
-| US1 scenarios 1, 2, 4; US2 scenarios 1, 3, 5 | `req23.legibility.test.tsx` | markup hooks (first `<li>` is an allergen, `data-status`), "Signed off" word + record line; with `index.css` loaded: font sizes ≥ 42 px and ≥ 20 arcmin, 0 of 10 status pairs alike, no red status, red edge only before "Acknowledge", contrast ≥ 4.5:1 |
+| US1 scenarios 1, 2, 4; US2 scenarios 1, 3, 5 | `req23.legibility.test.tsx` | markup hooks (first `<li>` is an allergen, `data-status`), "Signed off" word + record line; with `index.css` loaded: font sizes ≥ 42 px and ≥ 20 arcmin, 0 of 10 status pairs alike, no red status, red ticket edge unchanged before and after "Acknowledge", contrast ≥ 4.5:1 |
 | B-1, B-2, B-5, B-7, B-8, B-9 | existing 001 tests | unchanged behavior |
 
 ## 2. Five statuses on the kitchen display (start state for SC-009 to SC-011)
@@ -47,8 +47,8 @@ expediter at …" still shown. On the tablet, steak frites still shows "Confirme
   Expected: 44 px → about 21.0 arcmin (target ≥ 20, minimum ≥ 16).
 - **SC-010 (AC-2)**: `auditStatusStyles()` → 0 of 10 pairs alike. Take a screenshot, turn it to
   grayscale, and check that the five statuses can be told apart (symbol, border, fill).
-- **B-6**: no status word is red. The Table 10 ticket (not acknowledged) has the red label and
-  the red edge; the Table 12 ticket (acknowledged) has no red.
+- **B-6**: no status word is red. Both allergy tickets keep the red left edge, as in 001; only the
+  Table 10 ticket (not acknowledged) shows the red "ALLERGY – NOT ACKNOWLEDGED" label.
 - **B-7**: each new allergy ticket played one sound when it arrived.
 
 ## 3. Standard order fits without scrolling (B-4)

@@ -31,7 +31,8 @@
 
 ## Notes
 
-- Accumulated mode: the spec states only the change (REQ-23, CH-1 to CH-4) and the boundaries
+- Accumulated mode: the spec states only the change (REQ-23, CH-1 to CH-3; CH-4 dropped in team
+  review, the red ticket edge stays as in 001) and the boundaries
   (B-1 to B-10). It does not restate 001; `specs/001-allergy-order-round-trip/` is unchanged.
 - The spec names Chrome, 100 % zoom and "CSS pixels" only as measurement conditions (A-11, A-15),
   because the stakeholder's acceptance criteria are defined that way. They do not choose a design.

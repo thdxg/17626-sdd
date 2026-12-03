@@ -129,10 +129,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   border-radius: 10px;
   padding: 0.75rem;
 }
-/* REQ-23 (specs/002 R-25): red only with "ALLERGY – NOT ACKNOWLEDGED"; an acknowledged allergy
-   ticket keeps the same edge in ink (C-3, G-86). */
-.ticket.allergy { border-left: 6px solid var(--ink); }
-.ticket.allergy.unacknowledged { border-left-color: var(--alarm); }
+.ticket.allergy { border-left: 6px solid var(--alarm); }
 .ticket-head { display: flex; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
 .alarm {
   margin: 0.25rem 0 0.5rem;

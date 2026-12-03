@@ -74,7 +74,11 @@ Refinement:
   (Glossary); colours are ignored.
 - Q: What does "red is used only for ALLERGY – NOT ACKNOWLEDGED" mean? → A: No status word uses
   red text, red fill or a red border (red means r ≥ 150, g ≤ 110, b ≤ 110), and nothing new on the
-  kitchen display is red. Red stays on the "ALLERGY – NOT ACKNOWLEDGED" state of a ticket (C-13).
+  kitchen display is red (C-13). The red that 001 already shows stays as it is: the "ALLERGY – NOT
+  ACKNOWLEDGED" label and the red left edge of every allergy ticket, acknowledged or not.
+- Q (team review of the first build): May the red left edge be removed from acknowledged allergy
+  tickets? → A: No. The AC-2 boundary is only about the status words, and the ticket edge was not
+  part of the change request. The edge stays as in 001 (B-6). The draft change CH-4 was dropped.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -136,7 +140,8 @@ compare the five status words pair by pair, and look at a grayscale screenshot (
 4. **Given** a signed-off allergy item, **When** the server views it on the tablet, **Then** the
    tablet still shows "Confirmed" and "OK to serve", as before. (REQ-15 unchanged)
 5. **Given** an allergy item in any status, **When** it is on the kitchen display, **Then** its status
-   word is not red, and red appears only on an allergy ticket that is not acknowledged. (C-3, C-13)
+   word is not red, and its allergy ticket keeps the red left edge from 001, before and after
+   "Acknowledge". (C-3, C-13, B-6)
 
 ---
 
@@ -171,8 +176,6 @@ compare the five status words pair by pair, and look at a grayscale screenshot (
 - **CH-2** (REQ-23): each of the five status words gets its own non-colour sign.
 - **CH-3** (REQ-23): a "Confirmed" item that is signed off shows the status word "Signed off"
   instead of "Confirmed" on the kitchen display. The stored kitchen status is still "Confirmed".
-- **CH-4** (C-13): an allergy ticket is marked in red only while it is not acknowledged. After
-  "Acknowledge", it is still marked as an allergy ticket, but not in red.
 
 No wording of REQ-01 to REQ-22 changes.
 
@@ -189,7 +192,9 @@ No wording of REQ-01 to REQ-22 changes.
   scenario 3).
 - **B-5** (REQ-09, REQ-10, REQ-11, REQ-14): the status words, the buttons, and when each button
   is offered stay the same.
-- **B-6** (C-3, G-86): no status word is red; nothing new is red, flashes or moves.
+- **B-6** (C-3, G-86): no status word is red; nothing new is red, flashes or moves. The red from
+  001 does not change: the "ALLERGY – NOT ACKNOWLEDGED" label and the red left edge of every
+  allergy ticket, acknowledged or not.
 - **B-7** (REQ-21): one sound still plays for each new allergy ticket, and the label still
   flashes after 60 s.
 - **B-8** (REQ-12, REQ-13, REQ-15): the server tablet does not change, and a kitchen status still
@@ -242,8 +247,8 @@ Unchanged from 001: A-1 to A-10. Added for this change:
 
 - **C-13** (new; G-90 vs. G-86 and G-32): larger text and stronger signs could make every ticket
   louder. Decision: only the allergen names and status words get the station size; the signs are
-  shapes and borders, not red and not motion; red is kept for an allergy ticket that is not
-  acknowledged (CH-4, B-6). The other text stays smaller so the standard order still fits on one
+  shapes and borders, not red and not motion; the red from 001 stays as it is and nothing is added
+  to it (B-6). The other text stays smaller so the standard order still fits on one
   screen (B-4).
 
 ## Out of Scope

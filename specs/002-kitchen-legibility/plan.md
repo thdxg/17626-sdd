@@ -18,9 +18,8 @@ Make the allergen and the status of each allergy item readable from the station,
    stored data changes (R-23).
 4. Allergy tickets take a full row with items side by side, so the standard order still fits on
    one 1920 × 1080 screen (R-21). Other item text gets larger and darker (R-22).
-5. The red edge of an allergy ticket shows only before "Acknowledge" (R-25).
-
-The tablet, the store, the reducers and the sound do not change.
+The tablet, the store, the reducers, the sound and the red left edge of allergy tickets (R-25) do
+not change.
 
 ## Technical Context
 
@@ -91,7 +90,7 @@ frontend/src/
 │   └── labels.ts                # + LABEL.signedOff, kitchenDisplayStatus, kitchenItemParts (REQ-23, REQ-06)
 ├── views/kitchen/
 │   └── AllergyItemRow.tsx       # data-status, allergen/detail <li>s, LABEL.signedOff in the record (REQ-23)
-├── index.css                    # kitchen sizes, status signs, allergy ticket layout, red edge (REQ-23)
+├── index.css                    # kitchen sizes, status signs, allergy ticket layout (REQ-23)
 └── test/
     ├── req23.display-status.test.ts   # unit: kitchenDisplayStatus, kitchenItemParts
     └── req23.legibility.test.tsx      # RTL + computed styles: sizes, signs, red, contrast, markup
@@ -108,7 +107,7 @@ element's text stays the word only and the 001 tests that read it keep working.
    style tests for the markup, sizes, signs, red rule and contrast. They fail before the change.
 2. **Domain**: types and labels (R-23, R-24).
 3. **View**: `AllergyItemRow` markup (contracts/ui.md).
-4. **Style**: sizes (R-19, R-22), status signs (R-20), layout (R-21), red edge (R-25).
+4. **Style**: sizes (R-19, R-22), status signs (R-20), layout (R-21); the red ticket edge stays (R-25).
 5. **Gate**: all tests (001 + REQ-23), lint and build pass (SC-012).
 6. **Browser checks** (manual, quickstart §2–§4): measure.js audits, grayscale, fit, read-aloud.
 

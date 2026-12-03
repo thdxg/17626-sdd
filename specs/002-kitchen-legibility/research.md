@@ -45,7 +45,7 @@ decision of this feature. Every 001 decision still holds.
   symbols are plain Unicode text symbols with no emoji presentation (U+25CB, U+25D0, U+2713,
   U+2715), so they render as the text colour on every system font.
 - **No red** (B-6, C-13): no colour has r ≥ 150 with g ≤ 110 and b ≤ 110. "Cannot confirm" is dark
-  brown, not red, so red stays the signal for an allergy ticket that is not acknowledged.
+  brown, not red, so the status words add no red to what 001 already shows (R-25).
 - **No motion** (G-86): no sign animates. Only the existing REQ-21 label flashes.
 - **Screen readers**: the symbol is decoration. The CSS uses `content: "✓" / ""` (empty alternative
   text) after a plain `content: "✓"` fallback, so the status word is read once and the symbol is
@@ -127,16 +127,17 @@ decision of this feature. Every 001 decision still holds.
   `kitchenItemText` lines that 001 tests and contracts rely on); style by position
   (`li:first-child`; misses the second allergen).
 
-## R-25 Red only on a ticket that is not acknowledged
+## R-25 The red ticket edge stays as in 001 (revised after team review)
 
-- **Decision**: the red left edge of an allergy ticket (`--alarm`) stays only while the ticket is
-  not acknowledged. After "Acknowledge" the edge is the same width in the ink colour, so the
-  ticket still reads as an allergy ticket.
-- **Rationale**: spec CH-4 and B-6: red is used only with "ALLERGY – NOT ACKNOWLEDGED", and the
-  alert noise must not grow (G-86). In 001 every allergy ticket kept a red edge after
-  "Acknowledge", which is red without the label.
-- **Alternatives considered**: keep the 001 edge (red without the label); remove the edge (the
-  cook loses the cue that an acknowledged ticket is an allergy ticket).
+- **Decision**: the red left edge of every allergy ticket (`.ticket.allergy`, 6 px `--alarm`)
+  does not change: it shows before and after "Acknowledge", as in 001. This feature adds no red
+  anywhere.
+- **Rationale**: the AC-2 boundary ("red is used only for ALLERGY – NOT ACKNOWLEDGED") is about
+  the status words: no status word may be red. The ticket edge was not part of A4-CR-1 (spec
+  §Clarifications, team review), so it stays as it is (B-6).
+- **Alternatives considered**: red edge only while not acknowledged, ink after "Acknowledge"
+  (first build; rejected in team review because it changes 001 behavior that the change request
+  did not ask about).
 
 ## R-26 How each criterion is checked
 
