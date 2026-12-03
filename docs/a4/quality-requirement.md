@@ -97,16 +97,17 @@ O-8 AllergyDetailsUnreadableFromStation blocks G-30 and G-90. We split it into t
 
 | Assumption | Reason | Evidence that would overturn the assumption |
 | --- | --- | --- |
-| The station is 2 m from the kitchen display (AC-1, AC-3). | The spec names no distance. Our assumption in `analysis.md` is 1.5–2 m, so we use 2 m, the harder case. | Antoine tells us the station is farther than 2 m, or we measure a different distance in a real kitchen. |
-| The kitchen display is a 24-inch 1920 × 1080 screen, about 3.6 px per mm (AC-1). | The prototype names no hardware, and this is a common screen size. | The real screen is a different size, so the same px gives a different size from 2 m. Then we measure `pxPerMm` on the real screen. |
-| 16 arcmin is the smallest size a cook can read, and 20 arcmin is comfortable (AC-1). | ANSI/HFES 100 gives 16 arcmin as the minimum and 20–22 as preferred. WCAG has no criterion for distance, so we use it as a proxy. | Teammates still misread the allergen at 16 arcmin in AC-3, or they read it fine at a smaller size. |
-| There are five statuses, including Signed off (AC-2). | In V2, a signed-off item still reads "Confirmed", so the cook can't tell it apart. Our assumption in `analysis.md` counts the sign-off as a status word. | Antoine says the cook does not need to see the sign-off on the kitchen display. |
-| `auditStatusStyles()` can read all five statuses (AC-2). | The tool was written for the four V2 statuses. A new Signed off status may need a small change to the tool. | The tool can't find the new status. Then we check that pair by hand. |
-| 4.5:1 is enough contrast in the kitchen (AC-1). | It is the WCAG 1.4.3 minimum, and V2 already passes it, so it is a boundary. | Under the heat lamps, teammates misread text that still passes 4.5:1 in AC-3. |
-| An allergy ticket has three dishes (AC-1). | The standard order in our regression checklist has three dishes. | Real allergy tickets often have more items, so a ticket does not fit on the screen. |
-| 5 items and 10 reads are enough to find misreads (AC-3). | We read every status at least once, in two light settings, and it is short enough for a teammate to repeat. | Results change a lot between teammates, so we need more reads. |
-| 50 % brightness with warm Night Shift is close to heat lamps (AC-3). | We can't test under real heat lamps. Our assumption in `analysis.md` says to copy them this way. | A test under real heat lamps gives different misreads. |
-| A teammate who has not seen the screen reads like a cook (AC-3). | We have no real cooks to test with. | A real cook reads faster or slower, or makes different misreads. |
+| The station is 2 m from the screen (AC-1, AC-3). | The spec gives no distance. We guessed 1.5–2 m, so we use 2 m, the harder case. | Antoine says the station is farther. |
+| The screen is 24-inch, 1920 × 1080, about 3.6 px per mm (AC-1). | The prototype names no screen, so we use a common one. | The real screen is a different size. |
+| 16 arcmin is the smallest size a cook can read, and 20 arcmin is comfortable (AC-1). | ANSI/HFES 100 says so. WCAG has no rule for distance. | AC-3 finds misreads at 16 arcmin. |
+| AC-1 measures the font size, not the height of a capital letter. | The code sets the font size, so it is easy to measure. But a capital letter is about 0.7 of it, so 16 arcmin of font size is only about 11 arcmin of capital height, below ANSI/HFES 100. So we record both. | AC-3 finds misreads even when AC-1 passes. |
+| There are five statuses, including Signed off (AC-2). | In V2, a signed-off item still says "Confirmed". | Antoine says the cook does not need to see the sign-off. |
+| `auditStatusStyles()` finds all five statuses (AC-2). | It counts a signed-off item even when V2 says "Confirmed". | A mode renames a status, and the tool misses it. |
+| 4.5:1 contrast is enough (AC-1). | It is the WCAG 1.4.3 minimum, and V2 passes it. | AC-3 finds misreads under the copied heat lamps. |
+| An allergy ticket has three dishes (AC-1). | The standard order in `regression-checklist.md` has three. | Real tickets often have more. |
+| 5 items and 10 reads are enough (AC-3). | Each status is read once, in two light settings. | Results change a lot between testers. |
+| 50 % brightness and Night Shift copy the heat lamps (AC-3). | We can't test under real heat lamps. | A test under real lamps gives different misreads. |
+| A tester who has not seen the screen reads like a cook (AC-3). | We have no real cooks to test with. | A real cook reads differently. |
 
 ## 6. Trade-off
 
