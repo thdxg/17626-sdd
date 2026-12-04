@@ -13,23 +13,26 @@ We built it with [GitHub Spec Kit](https://github.github.io/spec-kit/): goal mod
 | 3 | Prototype V1 URL | https://17626-sdd-v1.vercel.app/ |
 | 4 | Prototype V2 URL | https://17626-sdd-v2.vercel.app/ |
 | 5 | Requirements Analysis and Learning Log | [`docs/learning-log.md`](docs/learning-log.md) |
-| 6 | GitHub Version 3 (living-spec branch, A4-CR-1) | [`v3`](https://github.com/thdxg/17626-sdd/tree/v3) |
-| 7 | Prototype V3 URL | https://17626-sdd-v3.vercel.app/ |
-| 8 | Assignment 4 analysis, evidence and learning log | [`docs/a4/`](docs/a4/) |
 
 Supporting documents for deliverable 5:
 - [`docs/goal-model.md`](docs/goal-model.md): team goal model, sprint scope, goal relationships, conflict decisions, and the V2 and V3 changes
 - [`docs/traceability.md`](docs/traceability.md): Requirements Traceability Matrix (interview evidence → goal → REQ → code → status) for V1, V2 and V3
 - [`docs/initial-spec.md`](docs/initial-spec.md): the initial requirements (REQ-01 to REQ-22) before Spec Kit
 
-Assignment 4 documents in [`docs/a4/`](docs/a4/):
-- [`analysis.md`](docs/a4/analysis.md): classification, analysis and ranking of the change requests
-- [`quality-requirement.md`](docs/a4/quality-requirement.md): the selected request (A4-CR-1), its requirement, acceptance criteria and V2 baseline
-- [`regression-checklist.md`](docs/a4/regression-checklist.md): the V2 behaviour each branch must keep
-- Evidence per mode, with session logs: [`evidence-living.md`](docs/a4/evidence-living.md), [`evidence-accumulated.md`](docs/a4/evidence-accumulated.md), [`evidence-discarded.md`](docs/a4/evidence-discarded.md)
-- [`tools/`](docs/a4/tools/): the measurement scripts and screenshots
+## Assignment 4
 
-The three implementation branches stay on GitHub: [`a4-living-kuanwen-c`](https://github.com/thdxg/17626-sdd/tree/a4-living-kuanwen-c) (selected as V3), [`a4-accumulated-ytw-wyt`](https://github.com/thdxg/17626-sdd/tree/a4-accumulated-ytw-wyt) and [`a4-discarded-ethan`](https://github.com/thdxg/17626-sdd/tree/a4-discarded-ethan).
+We analyzed the change request packet, selected A4-CR-1 (Antoine: the allergy details on the kitchen display can't be read from the station), and implemented it three times, one spec maintenance mode per member. The group selected the living-spec branch as V3. The group analysis is in [`docs/a4/`](docs/a4/).
+
+| # | Deliverable | Link |
+|---|---|---|
+| 1 | Mode branches | Steven Chen, living spec: [`a4-living-kuanwen-c`](https://github.com/thdxg/17626-sdd/tree/a4-living-kuanwen-c) (selected as V3)<br>Yuting Wang, accumulated changes: [`a4-accumulated-ytw-wyt`](https://github.com/thdxg/17626-sdd/tree/a4-accumulated-ytw-wyt)<br>Ethan Lee, discarded spec: [`a4-discarded-ethan`](https://github.com/thdxg/17626-sdd/tree/a4-discarded-ethan) |
+| 2 | Prototype V3 URL | https://17626-sdd-v3.vercel.app/ (source: tag [`v3`](https://github.com/thdxg/17626-sdd/tree/v3)). V2 stays deployed at https://17626-sdd-v2.vercel.app/ |
+| 3 | Change Request Analysis | [`docs/a4/analysis.md`](docs/a4/analysis.md) |
+| 4 | Quality Requirement and Evidence | [`docs/a4/quality-requirement.md`](docs/a4/quality-requirement.md)<br>Evidence: [living](docs/a4/evidence-living.md), [accumulated](docs/a4/evidence-accumulated.md), [discarded](docs/a4/evidence-discarded.md)<br>Session logs: [living](docs/a4/session-logs-living/), [accumulated](docs/a4/session-logs-accumulated/), [discarded](docs/a4/session-logs-discarded/) |
+| 5 | Traceability Matrix | [`docs/traceability.md`](docs/traceability.md), Version 3 section (REQ-23) and the Change Request column |
+| 6 | Learning Log | [`docs/a4/learning-log-a4.md`](docs/a4/learning-log-a4.md) |
+
+Supporting documents: [`regression-checklist.md`](docs/a4/regression-checklist.md) (the V2 behaviour each branch must keep), [`v2-baseline-data.md`](docs/a4/v2-baseline-data.md), and [`tools/`](docs/a4/tools/) (measurement scripts and screenshots).
 
 ## Trying the prototype
 
@@ -99,6 +102,12 @@ We split the work into three leads, one per stage of the Spec Kit cycle. Each le
 - Revised the spec and goal model for V2 from the V1 evaluation (spec first, then behaviour), keeping unresolved conflicts such as C-12.
 - Wrote learning log Section 1 and the "goal model changes" part of Section 3.
 
+*Assignment 4, living spec mode*
+- Drafted Steps 1–2 of the change request analysis and quality requirement sections 1–6, including the font-size vs. capital-height explanation in section 5.
+- Implemented A4-CR-1 on [`a4-living-kuanwen-c`](https://github.com/thdxg/17626-sdd/tree/a4-living-kuanwen-c) (spec first, then plan, tasks and code), ran the AC-3 read-aloud, and wrote `docs/a4/evidence-living.md`. The group selected this branch as V3.
+- Added O-8, C-14 and C-15 to the goal model.
+- Wrote his part of learning log Section 3 and drafted Section 4 (mode comparison).
+
 **Ethan Lee, Build lead (repository, plan, prototype)**
 - Created the repository, added the team, installed Spec Kit, and tested the Spec Kit workflow on a dummy spec.
 - Reviewed the spec for buildability (added assumption A-10, shared state between two tabs).
@@ -106,8 +115,19 @@ We split the work into three leads, one per stage of the Spec Kit cycle. Each le
 - Updated the plan and tasks from the revised spec, implemented V2 (241 tests), deployed it to a separate URL, walked through it in two tabs, and tagged V2.
 - Wrote the "prototype changes" part of learning log Section 3 and the README.
 
+*Assignment 4, discarded spec mode*
+- Added the A4 kit, started `docs/a4/analysis.md` (code check, side effects, feasibility, pairwise comparison), and wrote the measurement tools (AC-1 helper, colour-free AC-2 check, five-status setup).
+- Implemented A4-CR-1 on [`a4-discarded-ethan`](https://github.com/thdxg/17626-sdd/tree/a4-discarded-ethan), ran the fresh-session probe, and wrote `docs/a4/evidence-discarded.md`.
+- Merged the selected branch as V3, deployed it beside V2 (V2 pinned to its own branch), tagged `v3`, and updated the README, the traceability matrix and the goal model for V3.
+- Wrote his part of learning log Section 3 and drafted Sections 1 and 2.
+
 **Yuting Wang, Evaluation lead (traceability and evaluation)**
 - Compared the conflicts in the three Assignment 2 goal models to inform the sprint scope.
 - Built the Requirements Traceability Matrix (`docs/traceability.md`) from the goal model and REQ IDs.
 - Reviewed the spec for testability and raised the issues that became the V2 changes.
 - Wrote the V1 evaluation checklist from the acceptance scenarios, and learning log Section 2.
+
+*Assignment 4, accumulated changes mode*
+- Rated likelihood and criticality and listed affected requirements in Step 1, drafted the assumptions, and wrote the regression checklist and the V2 baseline (quality requirement section 7).
+- Implemented A4-CR-1 on [`a4-accumulated-ytw-wyt`](https://github.com/thdxg/17626-sdd/tree/a4-accumulated-ytw-wyt) in a new feature directory, wrote the Playwright regression script, and wrote `docs/a4/evidence-accumulated.md`. Also read the screen for the AC-3 check of the discarded branch.
+- Wrote her part of learning log Section 3 and drafted Section 5 (reflection).
