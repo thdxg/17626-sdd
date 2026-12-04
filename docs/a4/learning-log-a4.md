@@ -45,6 +45,17 @@ I had one agent run that took about an hour. I experienced no challenge during m
 I had no intervention. The probe result was this: 1 yes, 1 mostly, 2 partly, 1 no. The probe found the size (44px), the minimum, and 4 boundaries, but couldn't find the real target size, why it was chosen, the trade-offs, and 4 boundaries.
 My mode preserved the code, tests, and comments. It removed the specs, constitutionm, and all of docs.
 
+
+### Yuting Wang, accumulated
+
+I kept `specs/001-allergy-order-round-trip/` completely frozen and writing only the new changes and invariants into `specs/002-kitchen-legibility/`. The run had several bumps during implementation and validation:
+
+- The agent removed the red ticket edge unprompted and guessed the wrong "standard order." Caught during live diff review. These are implementation defects guessing domain rules instead of checking `specs/001`. I corrected the order and required a spec-first restore of the red edge.
+- The agent asked whether "34 / 42 px" meant CSS font size or glyph height and how to mark elements for `measure.js`. `severity`, `traces`, and `seat` stayed too small despite `AC-1`–`AC-3` passing. Caught via Step 4 questions and Step 5 visual checks. These are requirements issues because `specs/002-kitchen-legibility/` omitted metric definitions. I clarified the metric/hooks in Step 4 and logged the `AC-1` gap in Step 5.
+- `specs/002-kitchen-legibility/` included `REQ-23` and a display-only "Signed off" label, but `G-90` and `REQ-23` never reached the goal model or traceability matrix. In Step 5, the allowed-text list was stale, the 16/20 arcmin trade-off rationale never reached the branch, `C-13` had two meanings across files, and `B-5` contradicted `CH-3`. Caught via Step 4 review and Step 5 audits. These are maintenance issues from isolating deltas without syncing shared docs. I declined goal-model edits in Step 4 and logged the drift in Step 5.
+
+I intervened to enforce boundaries and clarify underspecified rules. My mode preserved the frozen specs/001 baseline, passing AC-1–AC-3 targets, and isolated delta specs. It lost the arcmin trade-off rationale and secondary field sizing. It duplicated or left in contradiction cross-file IDs, conflicting rules, unlinked traceability docs, and stale fixtures.
+
 ## 4. Mode Comparison (group)
 
 | Measure                            | Living spec | Accumulated changes | Discarded spec |
@@ -61,7 +72,30 @@ State which branch the group selected and why. Argue whether a particular mode w
 ## 5. Reflection (group)
 
 - Which decisions in this assignment required human judgment rather than the agent's judgment?
+  Human judgment was needed anywhere domain risk, operational trade-offs, or scope boundaries were involved:
+  - There are tasks that require understanding for how an actual kitchen operates. For example, deciding that CR-1 and CR-3 were changes of intent and mapping out how the CRs conflicted or depended on one another.
+  - There are decisions agents cannot make on it own. For example, picking the 2m viewing distance, 24-inch 1080p screen, and 16/20 arcmin thresholds.
+  - We had to step in when the agent tried to run out-of-scope directory listings, Chrome checks, and goal-model edits. For example, it deleted the red ticket edge unprompted, guessed the wrong "standard order".
+
 - On each branch, where would a new teammate, or a new agent session, find the truth about how the system is supposed to behave?
+  - Living spec: In the updated `spec.md` alongside the code and tests, since existing requirements were edited in place.
+  - Accumulated changes: Only by reading both `specs/001-allergy-order-round-trip/` and `specs/002-kitchen-legibility/` together with the code. Tracking docs alone are unreliable because some never reached the goal model or traceability matrix and the 16/20 arcmin rationale was omitted.
+  - Discarded spec: Only in the code, tests, and inline comments, since all specs, the constitution, and `docs/` were deleted. Ethan's probe (1 yes, 1 mostly, 2 partly, 1 no) showed that concrete values like `44px` and the minimum size remain visible, while half the boundary rules are lost.
+
 - What will the next change request cost under each mode? What will the tenth change request cost?
+  *(These are projections from our CR-1 run rather than measured results.)*
+  - Living spec: The next CR should have low-to-moderate cost—updating one `spec.md` without breaking existing rules or test selectors. By the tenth CR, cost would likely stay moderate if reviewed carefully, though silent drift or internal contradictions remain a risk.
+  - Accumulated changes: The next CR would likely have moderate cost since someone has to read the old delta folders, write a new one, restate key rules, and update tracking docs by hand. By the tenth CR, cost would likely be high from piecing together ten separate folders with growing ID collisions and conflicting rules.
+  - Discarded spec: The next CR has low upfront spec effort, though a human must re-explain domain rules and verify test selectors. By the tenth CR, risk and cost would likely be very high because institutional memory disappears and new edits can silently undo past trade-offs.
+
 - Under what project conditions would the group choose each mode?
+  - Living spec: Active, long-lived products where requirements evolve continuously and the team needs a single source of truth.
+  - Accumulated changes: Regulated, audited, or contract-driven projects where original baselines must stay untouched.
+  - Discarded spec: Short-lived prototypes or urgent exploratory work where speed is the main focus.
+
 - What evidence from your work would the group show management to argue for or against adopting a single mode across the company?
+  - Against forcing one mode everywhere: Every mode traded one failure mode for another, and our runs also used different agent reasoning effort. Still, clear structural trade-offs showed up:
+    - Discarded spec took ~63 minutes for implementation plus ~30 minutes for checking with zero interventions, but only 1 of 5 probe answers was completely right. It loses half the boundary rules.
+    - Accumulated changes kept `specs/001` byte-identical and met `AC-1`–`AC-3`, yet demanded heavy boundary-gating. It left duplicate IDs, a stale allowed-text list, and missing rationale.
+    - Living spec kept one unified spec, yet still hit shared tool and metric problems.
+  - Our biggest issues—missed fields came from underspecified acceptance criteria and unmaintained measurement scripts. Management should match the mode to project lifecycle while enforcing shared guardrails such as versioned rationale records and metric contracts between specs and test tools.
