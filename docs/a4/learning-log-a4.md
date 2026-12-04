@@ -10,13 +10,13 @@ We had the hardest disagreement while deciding the criticality of CR-1. We tried
 
 ## 2. Quality Requirement and Acceptance Criteria (group)
 
-We turned Antoine's complaint into G-90 softgoal and came up with the following criteria:
+We turned Antoine's complaint into G-90 softgoal that the allergy details should be readable from the station and came up with the following acceptance criteria with quantitative metrics:
 
-- AC-1: The allergen and status should be at least 16 arcmin seen from 2 m, with 20 arcmin as the target.
-- AC-2: Each of the 5 statuses should have its own word and a sign that isn't color, so any pair can be distinguished from each other.
-- AC-3: A read-aloud test from the station should not result in any allergen misreads.
+- AC-1: The allergen and status should be at least 16 arcmin (ideally 20 arcmin) when seen from 2m.
+- AC-2: Each of the 5 statuses should have distinctive word and a sign that isn't color, and any pair shouldn't look similar.
+- AC-3: Reading the details aloud from the station should not result in any allergen misreads.
 
-We needed a viewing angle because WCAG couldn't measure the request. V2 already passed the contrast rule, and WCAG had no rule for viewing distance, so we used ANSI/HFES text sizes as a proxy and checked it with a person reading aloud. The assumptions that mattered most were the 2 m distance, the 24-inch 1080p screen, and measuring font size rather than capital height. However, these came with a trade-off that the screen could fit fewer tickets. We accepted the trade-off because allergy tickets usually stay on top and red was reserved for the unacknowledged allergy alarm. The baseline (V2) failed all 3 criteria, so no criterion was revised.
+The assumptions that mattered most were that the station is at 2m distance, that the display is a 24-inch 1080p screen, and that we measure font size rather than capital height. We were assuming dimensions and constraints of the actual kitchen and station, which is critical for ensuring the UI works in a real environment too. These assumptions came with a trade-off that the screen could fit fewer tickets than V2. We accepted the trade-off because allergy tickets usually stay on top and red was reserved for the unacknowledged allergy alarm. The baseline (V2) failed all 3 criteria, so no criterion had to be revised.
 
 ## 3. Maintenance Mode Observations (each member)
 
@@ -34,6 +34,16 @@ Report every significant challenge or error you observed while the agent worked 
 A run with few problems, or with none, is a valid finding. In that case, describe the checks you ran to look for problems and explain why you believe the mode handled this change well.
 
 Then summarize your intervention notes and probe results. State what your mode preserved, and what your mode lost, duplicated or left in contradiction.
+
+### Ethan Lee, discarded
+
+I had one agent run that took about an hour. I experienced no challenge during most stages, but several problems occurred during the validate stage:
+
+- Our `ac1()` tool measured "severe allergy" instead of the allergen. The agent had moved the allergen into its own element. I found this problem from the output of `ac1()`. I think is a maintenance problem because the app or requirement was not the fault, but it was our measuring tool. So instead of using `ac1()`, I measured the allergen element directly by targetting `[data-testid="kitchen-allergen"]`. I also thought other modes might have similar issues as we share the tool, and Steven did hit the same problem and measured `.allergen-line` by hand on his branch.
+- The font size criterion passed, but the capital height was 14.8 arcmin, which is below our threshold of 16. I found this problem from the report of `ac1()`. I think this is a requirements problem because the code did satisfy our criteria, but the criteria was measuring font size not character height. So I recorded both font size and capital height measuremtns in my AC-1 result.
+
+I had no intervention. The probe result was this: 1 yes, 1 mostly, 2 partly, 1 no. The probe found the size (44px), the minimum, and 4 boundaries, but couldn't find the real target size, why it was chosen, the trade-offs, and 4 boundaries.
+My mode preserved the code, tests, and comments. It removed the specs, constitutionm, and all of docs.
 
 ## 4. Mode Comparison (group)
 
