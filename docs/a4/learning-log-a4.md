@@ -20,20 +20,15 @@ The assumptions that mattered most were that the station is at 2m distance, that
 
 ## 3. Maintenance Mode Observations (each member)
 
-Copy this block for each member.
+### Steven Chen, living
 
-### Member name, mode
+I maintained the same spec throughout the changes. So typically, there's on;y one spec after the change.
 
-Report every significant challenge or error you observed while the agent worked under your mode. No minimum number applies. For each challenge or error, explain:
+- We had 42 px = 20.0 arcmin, but actually the correct calculated value is 20.1. This issue was caused in the specify stage. It was found at the implement stage, because the tests written by the agent failed on this. Moreover, in the AC-3 reading test in the validate stage, it took the reader some time to find the dish names. So I think both of these are requirement issues, which are either from the wrong content or not clearly difined function in the spec. The first one was fixed by the agent itself. And the second one, I had it discussed with the team, and we think this is just a minor issue, that does not require immediate fix.
+- Our measurement tools measured the wrong items. I found that every allergen row said "severe allergy", not the allergen names. So later I measured the allergen words by myself, and found actually they satify the standard. Additionally, auditStatusStyles() indicated that 10 pairs are alike. But later I measured the new element by hand, and none of them are alike. I think these are maintenance issues. Because our tools still look for the old V2 elements, so the tools are out of date.
+- The agent added a new conflict C-13 in our spec. But C-13 is already used in analysis.md. I found this when I reviewed the spec changes. So in Step 6, we renamed the C-13 in analysis.md to C-14. Additionally, in the validate stage, the probe found problems. First, the agent said it could not find the source of the arcmin numbers. Second, the goal model is still V2. We fixed the source and the goal model in Step 6. I think all of these are maintenance issues, because they come from the documents.
 
-- What happened, and at which stage (specify, plan, implement, validate).
-- How you detected the problem.
-- Whether the problem was an implementation defect, a requirements issue or a maintenance issue, and why you think so.
-- What you did in response.
-
-A run with few problems, or with none, is a valid finding. In that case, describe the checks you ran to look for problems and explain why you believe the mode handled this change well.
-
-Then summarize your intervention notes and probe results. State what your mode preserved, and what your mode lost, duplicated or left in contradiction.
+I intervened two times. The first time, the agent asked four questions about content that it can't see. The second time, I asked the agent to keep T093 done. For the probe, the agent correctly answered 4 questions. But for the second question, it's answer was only partially correct. What my mode kept is that we only maintained one spec. And something it left is that the ID C-13 is used by two different conflicts. And it lost the source of the arcmin numbers and the trade-off.
 
 ### Ethan Lee, discarded
 
@@ -57,17 +52,21 @@ I kept `specs/001-allergy-order-round-trip/` completely frozen and writing only 
 I intervened to enforce boundaries and clarify underspecified rules. My mode preserved the frozen specs/001 baseline, passing AC-1–AC-3 targets, and isolated delta specs. It lost the arcmin trade-off rationale and secondary field sizing. It duplicated or left in contradiction cross-file IDs, conflicting rules, unlinked traceability docs, and stale fixtures.
 
 ## 4. Mode Comparison (group)
-
 | Measure                            | Living spec | Accumulated changes | Discarded spec |
 | ---------------------------------- | ----------- | ------------------- | -------------- |
-| Acceptance criteria met            |             |                     |                |
-| Regressions found                  |             |                     |                |
-| Interventions, by knowledge source |             |                     |                |
-| Maintenance issues found           |             |                     |                |
-| Probe answers correct, out of 5    |             |                     |                |
-| Time spent                         |             |                     |                |
+| Acceptance criteria met            |     Satisfied 3/3 criteria <br> 1. The measured text size is 42 px = 20.1 arcmin, which meets the AC-1 standard of 20, and the contrast is 6.42:1,which is not worse than V2, so it satisfied AC1. <br><br>2. 0 of 10 pairs are alike by hand measure, but we should note that at first it was measured by the measurement tools, and the result was 10/10 alike, but after manual checks we confirmed that the tool just measured the wrong element, so it also satisfied AC02. <br><br> 3. 0 of 10 test cases are misread,so AC03 is also met. And the reader read in two rounds, one normal and one has the screen darker. |  Satisfied 3/3 criteria <br> 1. The measured text size is 44 px = 21.0 arcmin, which meets the AC01 standard of 20,and the contrast is 7.87:1, which is better than V2, so it satisfied AC01. <br><br> 2. 0 of 10 pairs are alike, and it was measured directly by the tools, so AC02 is satisfied. <br><br> 3. AC03 is also met, because the reader made 0 misreads. But note that the reader had to scroll this time.       |   Satisfied 3/3 criteria <br> 1. The measured text size is 44 px = 21.0 arcmin, which meets the AC 1 standard of 20, and the contrast is 7.58:1, which is also better than V2, so it satisfied AC01. <br><br> 2. 0 of 10 pairs are alike, and it was measured directly by the tools, so AC02 is satisfied. <br><br> 3. AC03 is also met, because 0 of 10 test cases are misread. And the reader also read in two rounds.  |
+| Regressions found                  |    0 regressions were found         |      0 regressions were found               |       0 regressions were found         |
+| Interventions, by knowledge source |   There are 2 interventions <br> In the first intervention, the agent asked four questions at once. 2 of the answers are from quality-requirement.md, which is a file that the agent can't see, and the other 2 answers are from the assignmentn description. The second intervention's answer is from the living spec rules.    |   There are 5 interventions <br> The first four interventions happened when the agent was writing  the spec. In the first one, the agent tried to read docs/a4, but it was stopped by the permission prompt, and Yuting told it that docs/a4 is not in the repository. And in the other three, the agent asked questions. All the knowledge in these 4 came from docs/a4, which is a folder that the agent can't see. But one of them is partly from a file the agent could see. And the fifth intervention happened after the agent finished, and it came from our quality-requirement.md, which the agent can't see.                 |     There are 0 interventions <br> The agent did not ask any questions.           |
+| Maintenance issues found           |   There are 7 maintenance issues found <br> (1 missing rationale, 3 disagreements between 2 artifacts, and 1 stale statement). Also, there are 2 more issues raised from the measurement tools, because the tools still look for the old V2 elements, so we also counted them as maintenance issues.  |    There are 5 maintenance issues <br> (1 missing rationale, 3 disagreements between 2 artifacts, and 1 stale statement).   |    There are 2 maintenance issues <br> It's a missing rationale issue and an issue raised from the measurement tools, because the tool still looks for the old V2 element  |
+| Probe answers correct, out of 5    |   4/5 answers are correct <br> (But note that Q2 is only partly correct, because it did not mention the trade-off in quality-requirement.md, and the source of 16 / 20 arcmin is only included in docs/a4, not in the agent's working branch. And we count partly correct as incorrect)           |     4/5 answers are correct <br>(Q2 in accumulated is also partly correct, because it did not mention the trade-off in quality-requirement.md. And the source of 16 and 20 arcmin is also not in the branch )              |        1/5 answers is correct <br> (In this case, only Q5 is fully correct. Q4 is mostly correct, and  Q1,Q3 are partly correct. And Q2 is fully wrong, because the reason and the tradeoffs are not written anywhere in the repository. So the agent couldn't answer this question.)        |
+| Time spent (implement + check)                        |      2 hours and 15 minutes       |     2 hours and 2 minutes                |      1 hour and 33 minutes          |
 
-State which branch the group selected and why. Argue whether a particular mode was best or whether the modes were equivalent, citing differences in the table and specific observations from Section 3. Each mode was tried once, by a different person. Explain which differences the group attributes to the mode and which differences could come from other causes, such as a member's prompting or run-to-run variation in the agent. A member who disagrees with the group's conclusion records the dissent here.
+We selected living mode (a4-living-kuanwen-c) as our V3. Although all three modes meet the AC-1 to AC-3 standards and have no regressions, selecting living help us maintain just 1 spec. Also, accumulated divides the change into 001 and 002, and there is an existing conflict in 002. The conflict was that B-5 states that the status words stay unchanged, but CH-3 changes one of them to "Signed off". And for discarded, there's no spec, so the probe only correctly answered 1 question, which means the agent and developers potentially can't find the trade-off in this mode. So in general, we think the issues in the probe and the spec are caused by mode differences. 
+
+But some of the differences may also be caused by other factors. For example, in accumulated, when the agent was writing the spec, it asked how to mark the allergen and the status, and Yuting told it which elements are checked by the measurement tools. So maybe this is why the measurement tools work in accumulated, but only partly work in the other two modes. So this is caused by the difference in prompt. Also some differences, like 42 px or 44 px font size, may just be run-to-run variation in the agent. And for the AC-3 reading test in the validate stage, the readers in the three modes are different, and people may have different reading abilities. Also, the computer screens used in the tests are different: two of them are 13 inch and one is 14 inch. Although it might not make a significant difference, it can still potentially affect the test results.
+
+In general, accumulated is also a good choice, because it can show the history of changes, but in this case, there aren't a lot of changes. And no team member disagreed with this selection.
+
 
 ## 5. Reflection (group)
 
